@@ -16,6 +16,11 @@ the Air Pipe managed backend. Read it inline anywhere interpolation runs with
 `a|state::KEY|` or `a|state::NAMESPACE.KEY|` (default namespace = the config
 name). Full fields: [Durable state reference](../reference/09-state.md).
 
+On Air Pipe Cloud each organisation's staging and production environments keep separate state. A
+staging run reads and writes only staging's keys, so trying a poller in staging never moves
+production's cursor or marks production's records as seen. A self-hosted engine is one environment
+and keeps one set of keys.
+
 ## Operations
 
 Use a `state:` action with one of `get`, `set`, `advance`, `delete`, `seen`:

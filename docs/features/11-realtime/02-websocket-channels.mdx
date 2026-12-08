@@ -10,6 +10,11 @@ Mark any interface with `ws: "on"` and it's reachable over WebSocket at
 `wss://<host>/ws/<ORG_UUID>/<env>/<interface>`. Clients open one socket and drive channels with small
 JSON **control frames**; pushes arrive out-of-band on the same socket.
 
+Channels belong to the environment in the URL. On Air Pipe Cloud a socket opened on `staging` sees
+only what staging publishes (live messages, history and presence), and a `ws_publish` in a
+production run reaches only production sockets. A self-hosted engine serves one environment, so
+there the `<env>` segment does not split channels.
+
 ```yml
 name: RealtimeApp
 interfaces:
