@@ -37,8 +37,11 @@ adding `output: http` to serve the same interface over HTTP too.
 | `{"ap_presence_enter": {"channel":"room:42", "id":"alice", "state":{…}}}` | Join presence (see [Presence](#presence)) |
 | `{"ap_presence_leave": {"channel":"room:42"}}` | Leave presence (also automatic on disconnect) |
 | `{"ap_presence_get": {"channel":"room:42"}}` | List members: `{"ap_presence":{"channel":"room:42","members":[…]}}` |
+| `{"ap_whoami": true}` | Which node and region serve this socket: `{"ap_whoami":{"node":"…","region":"…","connection_id":"…"}}`. The upgrade response carries the same as `x-airpipe-node` and `x-airpipe-region` |
 
-**Pushes** arrive as `{"ap_channel":"room:42","data":{…}}`. A denied/failed op replies `{"ap_error":"…"}`.
+**Pushes** arrive as `{"ap_channel":"room:42","data":{…}}`. A denied or failed operation replies
+`{"ap_error":"…"}`; a refused subscribe also lists each channel's reason under `reasons`. See
+[When a limit is reached](/docs/features/realtime/limits#refusals) for every refusal and what it means.
 
 > `delivered` is a channel count, not a live subscriber count — the router forwards asynchronously (the
 > same model realtime specialists use).

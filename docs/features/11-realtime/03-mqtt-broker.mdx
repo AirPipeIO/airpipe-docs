@@ -25,6 +25,10 @@ const c = mqtt.connect("wss://api.airpipe.io/mqtt", { username: "<ORG_UUID>", pa
 
 (For open/no-auth streams see [Auth → Public/anonymous](/docs/features/realtime/realtime-auth#public).)
 
+A refused connection says why: MQTT 5 clients get a reason code and a reason string in the CONNACK,
+for example `connection limit reached: 5 connections per organization on this node`. See
+[When a limit is reached](/docs/features/realtime/limits#refusals).
+
 ## Broker features (no config needed)
 
 - **Wildcards** — subscribe `production/telemetry/+` (one level) or `production/#` (all).
