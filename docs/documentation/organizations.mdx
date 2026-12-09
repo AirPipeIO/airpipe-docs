@@ -1,0 +1,80 @@
+---
+sidebar_position: 4.6
+displayed_sidebar: documentationSidebar
+slug: /organizations/delete
+title: Deleting an organization
+description: How deleting an Air Pipe organization works. It is archived first, the owner can restore it, and Air Pipe may delete it permanently from 90 days later.
+---
+
+# Deleting an organization
+
+Deleting an organization on Air Pipe archives it first. Everything in it stops within a minute
+or two, nothing is lost, and the owner can restore it. From 90 days after it was archived, Air
+Pipe may delete it permanently.
+
+## Who can delete an organization
+
+Only the organization's owner. Other members, whatever their role, cannot delete it.
+
+## Delete an organization
+
+1. Select the organization and open **Organization settings**.
+2. Under **Delete organization**, select **Delete**.
+3. Type the organization's name and select **Email me a confirmation link**.
+4. Open the link in the email while you are signed in to Air Pipe, and confirm.
+
+The link works once, for one hour. Nothing changes until you confirm it, so if you receive the
+email without asking for it, you can ignore it.
+
+## What happens when an organization is archived
+
+- Its configurations stop answering, within about 30 seconds on every node.
+- Its schedules stop running. Runs that were waiting are dropped.
+- Its MCP tools stop.
+- Its realtime channels stop. Open WebSocket and MQTT connections are closed within about 90
+  seconds.
+- Its API keys are refused, and self-hosted engines that use them stop with a message saying
+  the organization is archived.
+- Its members lose access, and each of them gets an email.
+- New API keys, invitations and device sign-ins are refused.
+
+Nothing is deleted. Configurations, modules, variables, state, run history and usage stay as
+they were, ready for a restore.
+
+## Restore an organization
+
+The owner still sees an archived organization in their organization list. Select it and choose
+**Restore organization**. Its configurations, schedules and channels start again within about a
+minute, and its members get their access back and an email. Self-hosted engines that stopped
+need to be started again.
+
+If Air Pipe has placed the organization on hold, for example because of a legal request, the
+owner cannot restore it. Contact [support@airpipe.io](mailto:support@airpipe.io).
+
+## Permanent deletion
+
+From 90 days after an organization was archived, Air Pipe may delete it permanently, unless we
+are required to keep it. This cannot be undone.
+
+A permanent delete removes:
+
+- configurations, modules, variables and state;
+- schedules, run history and run outputs;
+- API keys, members, roles, groups and single sign-on settings;
+- the organization's marketplace packs;
+- usage data, notifications and the audit log.
+
+It keeps:
+
+- payment and transaction records (amounts, dates and who paid), for accounting and tax;
+- each member's own Air Pipe account and their other organizations;
+- the configurations other organizations installed from its marketplace packs, which are their
+  own copies and keep working.
+
+The organization's URLs are never given to another organization.
+
+Logs and metrics are removed when their normal retention period ends, and backups keep the data
+until they expire. The [privacy policy](https://airpipe.io/privacy) has the details.
+
+Data that your self-hosted engines keep on your own infrastructure, such as your databases and
+files, is yours. Air Pipe does not touch it.
