@@ -45,7 +45,9 @@ Usage: airpipe server [OPTIONS]
 
 Options:
       --api-key <api-key>
-          Platform API Key (defaults to the key stored by `airpipe login`) [env: AIRPIPE_API_KEY=]
+          Platform API key. Other users can read a key passed here with ps while the engine starts: prefer `airpipe login`, AIRPIPE_API_KEY or --api-key-file [env: AIRPIPE_API_KEY]
+      --api-key-file <api-key-file>
+          Read the platform API key from this file, which holds only the key (keep it mode 600) [env: AIRPIPE_API_KEY_FILE=]
       --dotenv <dotenv>
           Specific dotenv file [env: AIRPIPE_DOTENV=]
       --config <config>
@@ -75,6 +77,8 @@ Options:
   -h, --help
           Print help
 ```
+
+The engine needs your API key to start. Sign in once with `airpipe login` and `airpipe server` finds the key with no flag. For services, containers and automation, give it a file holding only the key with `--api-key-file` or `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.0 or later), or set `AIRPIPE_API_KEY`. Avoid `--api-key`: a key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The order the engine checks these in is under [API key](/docs/configuration/server#api-key).
 
 <!-- To see help about 'cli' mode you can run `airpipe-agent cli --help`
 

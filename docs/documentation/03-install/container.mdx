@@ -22,10 +22,28 @@ rebuilding an image:
 ```bash
 docker run -d \
   -p 4111:4111 \
-  -e AIRPIPE_API_KEY="$AIRPIPE_API_KEY" \
+  -e AIRPIPE_API_KEY \
   -v "$(pwd)/configs:/app/configs:ro" \
   airpipeio/agent:latest
 ```
+
+`-e AIRPIPE_API_KEY` with no value copies the variable from your shell, so the key is never
+typed on a command line, where it would stay in your shell history. Docker still keeps it in the
+container's settings, where `docker inspect` shows it. To keep it out of those as well, mount a
+file that holds only the key and name it with `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.0 or
+later):
+
+```bash
+docker run -d \
+  -p 4111:4111 \
+  -v "$(pwd)/api-key:/run/secrets/airpipe_api_key:ro" \
+  -e AIRPIPE_API_KEY_FILE=/run/secrets/airpipe_api_key \
+  -v "$(pwd)/configs:/app/configs:ro" \
+  airpipeio/agent:latest
+```
+
+The image runs as uid `10001`, so that user has to be able to read the file:
+`chmod 600 api-key && sudo chown 10001 api-key`.
 
 In production, pin a release rather than tracking `latest` (every release is published as its
 own tag, such as `airpipeio/agent:3.23.1`; see the
@@ -72,7 +90,8 @@ FROM alpine:latest
 # or leave empty to pull the latest at build time from download.airpipe.io.
 ARG AIRPIPE_VERSION=""
 
-ENV AIRPIPE_API_KEY="YOUR_API_KEY"
+# The API key is not baked into the image: pass it when the container starts
+# (docker run -e AIRPIPE_API_KEY ...), so it never sits in an image layer.
 
 WORKDIR /app
 
@@ -124,5 +143,10 @@ docker build --build-arg AIRPIPE_VERSION=1.0.0 -t my-airpipe-image .
 ### Running on Docker
 
 ```
-docker run -d -p 4111:4111 my-airpipe-image
+docker run -d -p 4111:4111 -e AIRPIPE_API_KEY my-airpipe-image
 ```
+
+`-e AIRPIPE_API_KEY` passes the key from your shell environment when the container starts. Keep
+it out of the Dockerfile: an `ENV` line stores the key in the image, where anyone who can pull
+the image can read it. The key-file option under [Official image](#official-image) works here
+too.

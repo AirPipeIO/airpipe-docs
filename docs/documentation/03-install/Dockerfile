@@ -4,7 +4,8 @@ FROM alpine:latest
 # or leave empty to pull the latest at build time from download.airpipe.io.
 ARG AIRPIPE_VERSION=""
 
-ENV AIRPIPE_API_KEY="YOUR_API_KEY"
+# The API key is not baked into the image: pass it when the container starts
+# (docker run -e AIRPIPE_API_KEY ...), so it never sits in an image layer.
 
 WORKDIR /app
 
@@ -36,4 +37,4 @@ CMD ["/app/agent", "server", "--config-dir", "configs/"]
 # example build & run commands
 # docker build -t my-airpipe-image .                                  # latest
 # docker build --build-arg AIRPIPE_VERSION=1.0.0 -t my-airpipe-image . # pinned
-# docker run -d -p 4111:4111 my-airpipe-image
+# docker run -d -p 4111:4111 -e AIRPIPE_API_KEY my-airpipe-image      # key from your shell

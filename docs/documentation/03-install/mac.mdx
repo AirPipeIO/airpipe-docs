@@ -27,7 +27,7 @@ To run Air Pipe as a service that starts at boot, use `setup.sh` below instead.
 
 ### Retrieve API Key
 
-Log in and create an API key at https://app.airpipe.io/apikeys. It is shown once, when you create it, so copy it then (lost it? create a new one and delete the old)
+Log in and create an API key at https://app.airpipe.io/apikeys. It is shown once, when you create it, so copy it then (lost it? create a new one and delete the old). To sign in through your browser instead, you can skip this step.
 
 ### Permissions & Security
 
@@ -42,29 +42,47 @@ restarts it if it stops. Configs go in `/etc/airpipe/configs`; the agent's ident
 `/var/lib/airpipe`, and its log is `/var/log/airpipe/airpipe-service.log`.
 
 ```sh
-  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- \
-    --api-key enter-your-api-key-12345
+  curl -s https://download.airpipe.io/setup.sh | sudo bash
 
   sudo launchctl bootstrap system /Library/LaunchDaemons/com.airpipe.plist
 ```
 
+Setup asks for your API key on the terminal, with the input hidden. Press Enter instead to sign in through your browser (`airpipe login`). The key is saved to `/etc/airpipe/api-key` (mode 600, owned by the service user), and the launchd plist only names that file through `AIRPIPE_API_KEY_FILE`.
+
+To install without the prompt:
+
+```sh
+  # sign in through your browser (needs a terminal)
+  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --login
+
+  # automation: read the key from a file that holds only the key
+  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --api-key-file /path/to/key
+
+  # or take AIRPIPE_API_KEY from your environment, which sudo has to pass through
+  curl -s https://download.airpipe.io/setup.sh | sudo --preserve-env=AIRPIPE_API_KEY bash
+```
+
+Keep the key off the command line: write `sudo --preserve-env=AIRPIPE_API_KEY bash`, never `sudo AIRPIPE_API_KEY=... bash`, and avoid `--api-key <key>`. A key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. Setup still accepts `--api-key`, with a warning.
+
 Restart it with `sudo launchctl kickstart -k system/com.airpipe`, and stop it with
 `sudo launchctl bootout system/com.airpipe`. macOS builds are for Apple Silicon only.
 
+Installed the service with an earlier `setup.sh`? Run it again with `--update` (see [Upgrading](/docs/install#upgrading)) and it moves the API key out of the service file into `/etc/airpipe/api-key`.
+
 ### Download the binary to the current directory
 ```sh
-  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- \
-    --api-key enter-your-api-key-12345 \
-    --download
+  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --download
 ```
 
 ### Download the binary to the current directory and generate directories
 This is typically used in tutorial mode.
 ```sh
-  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- \
-    --api-key enter-your-api-key-12345 \
-    --local
+  curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --local
+  ./airpipe login
+  ./airpipe server --config-dir ./configs
 ```
+
+Sign in once with `./airpipe login`, and the engine finds its key from then on with no flag. To use an API key instead, have `AIRPIPE_API_KEY` set when you run setup (`sudo --preserve-env=AIRPIPE_API_KEY bash -s -- --local`): setup saves it to `./.env` (mode 600), which the engine reads when started from this directory.
 
 ### Download directly, without piping to a shell
 
@@ -91,11 +109,14 @@ macOS ships `shasum` rather than `sha256sum`:
 Only run the binary once the checksum reports `OK`. If it does not match, the
 download is incomplete or has been tampered with — delete it and fetch again.
 
-You still need an API key to start it:
+Sign in once, then start it:
 
 ```sh
-  ./airpipe server --api-key enter-your-api-key-12345 --config-dir ./configs
+  ./airpipe login
+  ./airpipe server --config-dir ./configs
 ```
+
+For a service or automation, give the engine its key through `AIRPIPE_API_KEY`, or a key file on Air Pipe 3.29.0 or later. See [API key](/docs/configuration/server#api-key).
 
 Gatekeeper will block it on first run — see [Permissions & Security](#permissions--security) above.
 

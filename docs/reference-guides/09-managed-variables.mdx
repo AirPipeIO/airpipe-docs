@@ -106,14 +106,14 @@ platform lookup:
 ```bash
 # environment
 export AIRPIPE__AP_VAR__OPENAI_API_KEY=sk-...
-airpipe server --config-dir ./configs --api-key <key>
+airpipe server --config-dir ./configs
 
 # or a file, which keeps values out of `ps` and shell history
 cat > vars.yml <<'EOF'
 OPENAI_API_KEY: sk-...
 SHEET_ID: 1H4ZK...
 EOF
-AIRPIPE__AP_VAR_FILE=./vars.yml airpipe server --config-dir ./configs --api-key <key>
+AIRPIPE__AP_VAR_FILE=./vars.yml airpipe server --config-dir ./configs
 ```
 
 The environment wins where both define the same name. Names are matched exactly and then

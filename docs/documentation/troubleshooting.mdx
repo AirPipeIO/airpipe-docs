@@ -23,16 +23,16 @@ Your configuration files should seamlessly work in the majority of cases on your
     │   └── mongo.yml
     ```
 
-    Running the below command will run the configuration files from the target directory.
+    Sign in once with `./airpipe login`, so the binary finds your API key without it being typed on the command line. Running the below command will then run the configuration files from the target directory.
     ```sh
-    ./airpipe --api-key enter-your-api-key --config-dir configs/
+    ./airpipe server --config-dir configs/
     ```
 
 3. Review the current log output, or increase the log level.
 
     Log Levels: info, debug, warning, error, trace, critical
     ```sh
-    ./airpipe --api-key enter-your-api-key --config-dir configs/ --log-level trace
+    ./airpipe server --config-dir configs/ --log-level trace
     ```
 
 4. Stop and Start the binary when you make changes to the configuration file to ensure there are no issues and you have fresh logs.

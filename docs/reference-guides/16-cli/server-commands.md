@@ -18,7 +18,9 @@ Usage: airpipe server [OPTIONS]
 
 Options:
       --api-key <api-key>
-          Platform API Key (defaults to the key stored by `airpipe login`) [env: AIRPIPE_API_KEY=]
+          Platform API key. Other users can read a key passed here with ps while the engine starts: prefer `airpipe login`, AIRPIPE_API_KEY or --api-key-file [env: AIRPIPE_API_KEY]
+      --api-key-file <api-key-file>
+          Read the platform API key from this file, which holds only the key (keep it mode 600) [env: AIRPIPE_API_KEY_FILE=]
       --dotenv <dotenv>
           Specific dotenv file [env: AIRPIPE_DOTENV=]
       --config <config>
@@ -49,17 +51,47 @@ Options:
           Print help
 ```
 
-The `server` command needs an API key (`--api-key`, `AIRPIPE_API_KEY`, or the key stored by `airpipe login`) and one of the `config` flags to start the agent.
+The `server` command needs an API key (see [API key](#api-key) below) and one of the `config` flags to start the agent.
 
 ## Usage
 
-Usage: `airpipe-agent server --api-key <key> --config-dir my/airpipe-configs/`
+Usage: `airpipe-agent server --config-dir my/airpipe-configs/`
 
 ```console
 {"msg":"starting up","level":"INFO","ts":"2024-03-29T09:47:58.388111736Z","mode":"server","svc":"airpipe","configs_local":1,"git_version":"4214b8a"}
 {"msg":"establishing db connections","level":"INFO","ts":"2024-03-29T09:47:58.64216329Z","mode":"server","svc":"airpipe"}
 {"msg":"starting config poller","level":"INFO","ts":"2024-03-29T09:47:58.642454032Z","mode":"server","svc":"airpipe"}
 ```
+
+### API key
+
+The engine takes its API key from the first of these that gives one:
+
+1. `--api-key <key>` on the command line.
+2. `AIRPIPE_API_KEY`, set in the environment, in a `.env` file in the directory the engine starts in, or in the file named by `--dotenv`.
+3. `--api-key-file <path>` or `AIRPIPE_API_KEY_FILE=<path>`: a file that holds only the key.
+4. A systemd credential named `airpipe_api_key` (`LoadCredential=airpipe_api_key:/etc/airpipe/api-key` in the unit).
+5. The key that `airpipe login` stored.
+
+On your own machine, sign in once with `airpipe login` and start the engine with no key flag. For a service, a container or automation, use a key file or `AIRPIPE_API_KEY`. The service installer on [Linux](/docs/install/linux) and [Mac](/docs/install/mac) sets up a key file for you.
+
+```sh
+# your own machine: sign in once, then start without a key
+airpipe login
+airpipe server --config-dir my/airpipe-configs/
+
+# a service or automation: a file holding only the key, readable only by the engine's user
+chmod 600 /etc/airpipe/api-key
+AIRPIPE_API_KEY_FILE=/etc/airpipe/api-key airpipe server --config-dir my/airpipe-configs/
+```
+
+Avoid `--api-key`. A key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The engine still accepts it. From 3.29.0 it logs a warning and blanks the key in `ps` as soon as it has read it, which still leaves the key visible for the first moments and in your history.
+
+A key file holds the key alone, and a trailing newline is fine. The engine warns when every user on the machine can read the file (keep it `chmod 600`), except under `/run/secrets`, where container runtimes mount secrets. A key file that cannot be read, is empty, or holds anything besides the key (such as an `AIRPIPE_API_KEY=...` line) stops the engine with an error saying which.
+
+From 3.29.0 the engine removes `AIRPIPE_API_KEY` from its environment once it has read the key, so `command:` actions and `a|env::AIRPIPE_API_KEY|` in a config do not see it.
+
+`airpipe login`, and `AIRPIPE_API_KEY` in the environment, in `./.env` or in a `--dotenv` file, work on every engine version. `--api-key-file`, `AIRPIPE_API_KEY_FILE` and the systemd credential need Air Pipe 3.29.0 or later.
 
 ### Config Options
 

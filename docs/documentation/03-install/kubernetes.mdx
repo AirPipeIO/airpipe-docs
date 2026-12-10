@@ -113,6 +113,10 @@ spec:
             - name: AIRPIPE__CLUSTERED
               value: "true"
 
+            # The API key, from the Secret above, never written into this file.
+            - name: AIRPIPE_API_KEY
+              valueFrom: { secretKeyRef: { name: airpipe, key: api-key } }
+
             # The engine's database: scheduler coordination, run history and
             # durable state. One URL covers all three.
             - name: AIRPIPE__DATABASE_URL
@@ -136,6 +140,25 @@ spec:
             httpGet: { path: /livez, port: 4111 }
           readinessProbe:
             httpGet: { path: /readyz, port: 4111 }
+```
+
+To give the engine its key as a file instead (Air Pipe 3.29.0 or later), mount the Secret and
+name the file with `AIRPIPE_API_KEY_FILE`, in place of the `AIRPIPE_API_KEY` entry:
+
+```yaml title="deployment.yaml (excerpt, key as a file)"
+    spec:
+      containers:
+        - name: airpipe
+          env:
+            - name: AIRPIPE_API_KEY_FILE
+              value: /run/secrets/airpipe/api-key
+          volumeMounts:
+            - { name: api-key, mountPath: /run/secrets/airpipe, readOnly: true }
+      volumes:
+        - name: api-key
+          secret:
+            secretName: airpipe
+            items: [{ key: api-key, path: api-key }]
 ```
 
 ## Probes
