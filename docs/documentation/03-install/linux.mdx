@@ -37,7 +37,7 @@ You have several deployment/setup options depending on your requirements.
 
 This will automatically setup the necessary folders and `airpipe.service` script.
 
-Setup asks for your API key on the terminal, with the input hidden. Press Enter instead to sign in through your browser (`airpipe login`). The key is saved to `/etc/airpipe/api-key` (mode 600, owned by the service user), and the service file only names that file: through `LoadCredential=` on systemd 247 and later, or `AIRPIPE_API_KEY_FILE` on older systemd and SysV init.
+Setup asks for your API key on the terminal, with the input hidden. Press Enter instead to sign in through your browser (`airpipe login`). The key is saved to `/etc/airpipe/api-key` (mode 600, owned by the service user), and the service file only names that file, with `AIRPIPE_API_KEY_FILE` (systemd and SysV init alike).
 
 To install without the prompt:
 
