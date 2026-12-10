@@ -11,6 +11,9 @@ Every organisation gets its own realtime limits, by default 1,000 subscriptions 
 resolves through the entitlement ladder, `GREATEST(floor, plan tier, per-org override)`, and is cached
 on the hot path. Self-hosted uses the defaults and environment variables shown below.
 
+To see your own limits, open [Limits](https://app.airpipe.io/organization/limits) in the app, or ask a
+self-hosted engine at [`/_ap/limits`](/docs/install#limits).
+
 ## How limits are counted {#counting}
 
 Managed realtime runs on several nodes behind one address. Connection, topic and retained-message

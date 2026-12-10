@@ -36,6 +36,49 @@ To run it as a service, follow your platform's page below.
 ## Binaries
 http://download.airpipe.io
 
+## See your limits {#limits}
+
+**Air Pipe Cloud:** open [Limits](https://app.airpipe.io/organization/limits) in the app. It lists
+every limit your organization has today: the value, how it is counted (for the whole
+organization, per connection, or on each node), your usage where the platform counts it, and
+what the next plan raises it to. Any member of the organization can open it.
+
+**Self-hosted:** your engine enforces its own limits, from its environment settings, from a value
+Air Pipe set for your organization, or from its defaults. Ask the engine itself (3.28.0 or newer).
+From the engine's host:
+
+```bash
+curl -s http://localhost:4111/_ap/limits
+```
+
+From anywhere else, send the engine's API key:
+
+```bash
+curl -s -H "Authorization: Bearer $AIRPIPE_API_KEY" http://<engine-host>:4111/_ap/limits
+```
+
+Without the key, a caller that is not on the engine's host gets 403. The answer lists each limit
+with its value, how it is counted, where the value comes from (`setting`, `platform` or
+`default`) and the environment variable that changes it:
+
+```json
+{
+  "mode": "self-hosted",
+  "organization_uuid": "<your org>",
+  "node": "<host name>",
+  "limits": [
+    {"key": "max_ws_connections", "label": "WebSocket connections", "value": 5, "unit": "count",
+     "scope": "node", "source": "default", "setting": "AIRPIPE__WS_MAX_CONN_PER_ORG"},
+    {"key": "max_mqtt_connections", "label": "MQTT connections (anonymous and authenticated each)",
+     "value": 3, "unit": "count", "scope": "node", "source": "default",
+     "setting": "AP_MQTT_MAX_CONNECTIONS_PER_ORG"},
+    ...
+  ]
+}
+```
+
+A WebSocket `value` of `null` means no limit (`AIRPIPE__WS_MAX_CONN_PER_ORG=0`).
+
 ## Upgrading
 
 A self-hosted engine does not update itself, but from 3.22.0 it says when it is behind the
