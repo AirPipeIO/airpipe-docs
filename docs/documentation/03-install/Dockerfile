@@ -1,6 +1,6 @@
 FROM alpine:latest
 
-# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=3.29.0 .)
+# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=3.29.1 .)
 # or leave empty to pull the latest at build time from download.airpipe.io.
 ARG AIRPIPE_VERSION=""
 
@@ -40,5 +40,5 @@ CMD ["/app/agent", "server", "--config-dir", "configs/"]
 
 # example build & run commands
 # docker build -t my-airpipe-image .                                  # latest
-# docker build --build-arg AIRPIPE_VERSION=3.29.0 -t my-airpipe-image . # pinned
+# docker build --build-arg AIRPIPE_VERSION=3.29.1 -t my-airpipe-image . # pinned
 # docker run -d -p 4111:4111 -e AIRPIPE_API_KEY my-airpipe-image      # key from your shell

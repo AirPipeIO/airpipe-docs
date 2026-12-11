@@ -78,7 +78,7 @@ Options:
           Print help
 ```
 
-The engine needs your API key to start. Sign in once with `airpipe login` and `airpipe server` finds the key with no flag. For services, containers and automation, give it a file holding only the key with `--api-key-file` or `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.0 or later), or set `AIRPIPE_API_KEY`. Avoid `--api-key`: a key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The order the engine checks these in is under [API key](/docs/configuration/server#api-key).
+The engine needs your API key to start. Sign in once with `airpipe login` and `airpipe server` finds the key with no flag. For services, containers and automation, give it a file holding only the key with `--api-key-file` or `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.1 or later), or set `AIRPIPE_API_KEY`. Avoid `--api-key`: a key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The order the engine checks these in is under [API key](/docs/configuration/server#api-key).
 
 <!-- To see help about 'cli' mode you can run `airpipe-agent cli --help`
 

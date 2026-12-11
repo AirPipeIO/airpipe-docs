@@ -85,13 +85,13 @@ chmod 600 /etc/airpipe/api-key
 AIRPIPE_API_KEY_FILE=/etc/airpipe/api-key airpipe server --config-dir my/airpipe-configs/
 ```
 
-Avoid `--api-key`. A key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The engine still accepts it. From 3.29.0 it logs a warning and blanks the key in `ps` as soon as it has read it, which still leaves the key visible for the first moments and in your history.
+Avoid `--api-key`. A key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The engine still accepts it. From 3.29.1 it logs a warning and blanks the key in `ps` as soon as it has read it, which still leaves the key visible for the first moments and in your history.
 
 A key file holds the key alone, and a trailing newline is fine. The engine warns when every user on the machine can read the file (keep it `chmod 600`), except under `/run/secrets`, where container runtimes mount secrets. A key file that cannot be read, is empty, or holds anything besides the key (such as an `AIRPIPE_API_KEY=...` line) stops the engine with an error saying which.
 
-From 3.29.0 the engine removes `AIRPIPE_API_KEY` from its environment once it has read the key, so `command:` actions and `a|env::AIRPIPE_API_KEY|` in a config do not see it.
+From 3.29.1 the engine removes `AIRPIPE_API_KEY` from its environment once it has read the key, so `command:` actions and `a|env::AIRPIPE_API_KEY|` in a config do not see it.
 
-`airpipe login`, and `AIRPIPE_API_KEY` in the environment, in `./.env` or in a `--dotenv` file, work on every engine version. `--api-key-file`, `AIRPIPE_API_KEY_FILE` and the systemd credential need Air Pipe 3.29.0 or later.
+`airpipe login`, and `AIRPIPE_API_KEY` in the environment, in `./.env` or in a `--dotenv` file, work on every engine version. `--api-key-file`, `AIRPIPE_API_KEY_FILE` and the systemd credential need Air Pipe 3.29.1 or later.
 
 ### Config Options
 

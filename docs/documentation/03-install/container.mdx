@@ -30,7 +30,7 @@ docker run -d \
 `-e AIRPIPE_API_KEY` with no value copies the variable from your shell, so the key is never
 typed on a command line, where it would stay in your shell history. Docker still keeps it in the
 container's settings, where `docker inspect` shows it. To keep it out of those as well, mount a
-file that holds only the key and name it with `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.0 or
+file that holds only the key and name it with `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.1 or
 later):
 
 ```bash
@@ -86,7 +86,7 @@ Use the below Dockerfile as a starting point.
 ```dockerfile title="Dockerfile"
 FROM alpine:latest
 
-# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=3.29.0 .)
+# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=3.29.1 .)
 # or leave empty to pull the latest at build time from download.airpipe.io.
 ARG AIRPIPE_VERSION=""
 
@@ -132,7 +132,7 @@ Name the image to something you prefer for your purpose.
 By default Air Pipe runs on port `4111` you can adjust this if required.
 
 The Dockerfile pulls the **latest** Air Pipe version at build time. To pin a
-specific version, pass a build arg (e.g. `--build-arg AIRPIPE_VERSION=3.29.0`). The current
+specific version, pass a build arg (e.g. `--build-arg AIRPIPE_VERSION=3.29.1`). The current
 release is in [latest.version](https://download.airpipe.io/latest.version).
 
 ```
@@ -142,7 +142,7 @@ docker build -t my-airpipe-image .
 Pin a version:
 
 ```
-docker build --build-arg AIRPIPE_VERSION=3.29.0 -t my-airpipe-image .
+docker build --build-arg AIRPIPE_VERSION=3.29.1 -t my-airpipe-image .
 ```
 
 ### Running on Docker
