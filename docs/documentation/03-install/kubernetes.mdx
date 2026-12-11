@@ -75,10 +75,19 @@ scheduler run history.
 ```bash
 kubectl create namespace airpipe
 
+# Each value goes in from a file: a value on kubectl's command line shows in ps.
+# printf is built into the shell, so the values are not on a command line here either.
+(
+  umask 077
+  printf '%s' "$AIRPIPE_API_KEY" > api-key
+  printf '%s' "$(openssl rand -hex 32)" > mesh-token
+  printf '%s' "postgres://airpipe:PASSWORD@postgres:5432/airpipe" > database-url
+)
 kubectl create secret generic airpipe -n airpipe \
-  --from-literal=api-key="$AIRPIPE_API_KEY" \
-  --from-literal=mesh-token="$(openssl rand -hex 32)" \
-  --from-literal=database-url="postgres://airpipe:PASSWORD@postgres:5432/airpipe"
+  --from-file=api-key=api-key \
+  --from-file=mesh-token=mesh-token \
+  --from-file=database-url=database-url
+rm api-key mesh-token database-url
 
 kubectl create configmap airpipe-configs -n airpipe --from-file=./configs/
 ```
