@@ -406,6 +406,7 @@ services:
     # latest follows each release; consider pinning your version instead
     image: airpipeio/agent:latest
     environment:
+      AIRPIPE_API_KEY: ${AIRPIPE_API_KEY:?set it}
       AIRPIPE__CLUSTERED: "true"
       AIRPIPE__WS_MESH_TOKEN: ${AIRPIPE_MESH_TOKEN:?set it}
       AIRPIPE__WS_MESH_DNS: airpipe        # the scaled service name

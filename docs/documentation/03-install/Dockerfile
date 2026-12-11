@@ -1,6 +1,6 @@
 FROM alpine:latest
 
-# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=1.0.0 .)
+# Pin a specific version (docker build --build-arg AIRPIPE_VERSION=3.29.0 .)
 # or leave empty to pull the latest at build time from download.airpipe.io.
 ARG AIRPIPE_VERSION=""
 
@@ -9,18 +9,22 @@ ARG AIRPIPE_VERSION=""
 
 WORKDIR /app
 
+# curl -f stops the build on a version that does not exist, and the published
+# checksum stops it on a download that did not arrive whole.
 RUN apk add --no-cache curl nano && \
     VERSION="${AIRPIPE_VERSION:-$(curl -fsSL https://download.airpipe.io/latest.version)}" && \
     ARCH=$(uname -m) && \
-    echo "Installing Air Pipe ${VERSION} for ${ARCH}" && \
-    if [ "$ARCH" = "x86_64" ]; then \
-        curl -o /app/agent "https://download.airpipe.io/${VERSION}/linux/x86_64/airpipe"; \
-    elif [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then \
-        curl -o /app/agent "https://download.airpipe.io/${VERSION}/linux/aarch64/airpipe"; \
-    else \
+    if [ "$ARCH" = "arm64" ]; then ARCH=aarch64; fi && \
+    if [ "$ARCH" != "x86_64" ] && [ "$ARCH" != "aarch64" ]; then \
         echo "Unsupported architecture: ${ARCH}" && exit 1; \
     fi && \
-    chmod +x /app/agent
+    echo "Installing Air Pipe ${VERSION} for ${ARCH}" && \
+    cd /tmp && \
+    curl -fsSL -o airpipe "https://download.airpipe.io/${VERSION}/linux/${ARCH}/airpipe" && \
+    curl -fsSL -o airpipe.sha256 "https://download.airpipe.io/${VERSION}/linux/${ARCH}/airpipe.sha256" && \
+    sha256sum -c airpipe.sha256 && \
+    install -m 755 airpipe /app/agent && \
+    rm airpipe airpipe.sha256
 
 # UPDATE to your config directory
 COPY configs /app/configs
@@ -36,5 +40,5 @@ CMD ["/app/agent", "server", "--config-dir", "configs/"]
 
 # example build & run commands
 # docker build -t my-airpipe-image .                                  # latest
-# docker build --build-arg AIRPIPE_VERSION=1.0.0 -t my-airpipe-image . # pinned
+# docker build --build-arg AIRPIPE_VERSION=3.29.0 -t my-airpipe-image . # pinned
 # docker run -d -p 4111:4111 -e AIRPIPE_API_KEY my-airpipe-image      # key from your shell

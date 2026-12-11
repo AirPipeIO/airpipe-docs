@@ -52,18 +52,21 @@ or enrolled and never reported in 7, is deleted the next time one of your agents
 it starts again, it enrols again by itself.
 
 - **Linux, installed with `setup.sh`:** install the latest binary in place, then restart
-  the service. (`--update` replaces the binary only; your configs and service are kept.)
+  the service. `--update` keeps your configs and your service settings; if an earlier
+  `setup.sh` put the API key in the service file, it moves the key to `/etc/airpipe/api-key`.
 
   ```bash
   curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --update
   sudo systemctl restart airpipe
   ```
 
-- **Mac, installed with `setup.sh`:** the same, then restart the service.
+- **Mac, installed with `setup.sh`:** the same, then reload the service. `bootout` and
+  `bootstrap` rather than `kickstart`, so launchd reads the service file again.
 
   ```bash
   curl -s https://download.airpipe.io/setup.sh | sudo bash -s -- --update
-  sudo launchctl kickstart -k system/com.airpipe
+  sudo launchctl bootout system/com.airpipe
+  sudo launchctl bootstrap system /Library/LaunchDaemons/com.airpipe.plist
   ```
 
 - **Docker:** pull the new tag (`airpipeio/agent:latest`, or a version such as
