@@ -9,10 +9,16 @@ ARG AIRPIPE_VERSION=""
 
 WORKDIR /app
 
+RUN apk add --no-cache curl nano
+
+# The current release number. Docker fetches it on every build and reuses the
+# layers below only while it is unchanged, so building again after a release
+# installs the new release instead of keeping the cached older binary.
+ADD https://download.airpipe.io/latest.version /tmp/latest.version
+
 # curl -f stops the build on a version that does not exist, and the published
 # checksum stops it on a download that did not arrive whole.
-RUN apk add --no-cache curl nano && \
-    VERSION="${AIRPIPE_VERSION:-$(curl -fsSL https://download.airpipe.io/latest.version)}" && \
+RUN VERSION="${AIRPIPE_VERSION:-$(cat /tmp/latest.version)}" && \
     ARCH=$(uname -m) && \
     if [ "$ARCH" = "arm64" ]; then ARCH=aarch64; fi && \
     if [ "$ARCH" != "x86_64" ] && [ "$ARCH" != "aarch64" ]; then \
