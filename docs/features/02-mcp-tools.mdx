@@ -281,6 +281,79 @@ The credential is forwarded from the request's `Authorization: Bearer …` or
 `airpipe-jwt` header and reaches the authorizer as `a|headers::airpipe-jwt|`.
 Each distinct authorizer runs at most once per `tools/list`.
 
+## Sign-in with OAuth
+
+An MCP server can make its callers sign in through your identity provider, as the
+[MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+describes. Auth0, Okta, Microsoft Entra ID, Keycloak, Amazon Cognito and any other OAuth 2.1 or
+OpenID Connect provider work. Claude, ChatGPT, Cursor, VS Code and MCP Inspector open the provider's
+sign-in page the first time they connect and send the access token on every request after that.
+Add `oauth` to the server's declaration (engine ≥ **3.31.0**):
+
+```yaml
+mcp_servers:
+  orders:
+    title: Orders
+    default: true
+    oauth:
+      authorization_servers: [https://acme.us.auth0.com/]
+      scopes: [orders:read]
+```
+
+Every request to the server needs a valid access token, except `ping`. Without one the engine
+answers `401` with `WWW-Authenticate: Bearer resource_metadata="…", scope="…"`, which is how the
+client learns where to sign in. The metadata it points to (RFC 9728) is served at:
+
+| Server | Self-hosted | Managed |
+|---|---|---|
+| the `default` one | `/.well-known/oauth-protected-resource/mcp` | `https://api.airpipe.io/.well-known/oauth-protected-resource/<org>/<env>/mcp` |
+| id `orders` | `/.well-known/oauth-protected-resource/mcp/orders` | `https://api.airpipe.io/.well-known/oauth-protected-resource/<org>/<env>/mcp/orders` |
+
+The engine accepts a token when all of these hold:
+
+- it is a JWT signed with a key from the provider's JWKS;
+- its `iss` is one of `authorization_servers`, as the provider publishes it;
+- its `aud` is this server (`audience`, else `resource`);
+- it has not expired;
+- its `scope` (or `scp`) claim holds every scope in `scopes`.
+
+A token missing a scope gets `403` with `error="insufficient_scope"`; any other refused token gets
+`401` with `error="invalid_token"`. The check runs in the engine before a tool runs or a request is
+billed. Interfaces still receive the token as `a|headers::airpipe-jwt|`, so a step can read the
+user's claims with `is_valid_jwt`.
+
+| Field | Effect |
+|---|---|
+| `authorization_servers` | Issuer URLs of the providers whose tokens the server takes. Required. |
+| `scopes` | Scopes every token must hold. Clients also ask for these when the user signs in. |
+| `resource` | The server's public URL, which tokens must name as their audience. Managed engines default to the server's `https://api.airpipe.io/…` address. Self-hosted engines need it set, because an engine cannot know the public name it is reached by. |
+| `audience` | The `aud` to require when your provider cannot put the server's URL in its tokens (an Auth0 API identifier, an Entra application ID URI). Defaults to `resource`. |
+| `jwks_url` | Where the signing keys are, for a provider whose metadata names none. Defaults to the provider's `jwks_uri`. |
+
+Setting up the provider:
+
+- **Audience.** Tokens must name the server. In Auth0, create an API whose identifier is the server's
+  URL; in Keycloak, add an audience mapper to the client; in Entra ID, set `audience` to the
+  application ID URI.
+- **Clients.** The provider decides how MCP clients get a client ID: dynamic client registration,
+  client ID metadata documents, or an ID you hand out.
+- **Managed addresses.** A client reaching your org by its custom path uses that path in the
+  server's URL. If clients use both the org ID and the custom path, set `resource` to one of them.
+
+Behaviour worth knowing:
+
+- **`oauth` covers the whole server**: its listing and every tool on it. Put public tools on a
+  second server without `oauth`.
+- **Provider outages.** The provider's metadata is kept for an hour and its keys for five minutes.
+  If the provider cannot be reached, the last good copies keep working for up to 24 hours, so
+  signed-in clients stay connected, and the engine tries the provider again at most every
+  30 seconds. An engine that has never reached the provider answers `503` (try again later), not
+  `401`.
+- **Values are written out.** `a|...|` markers are not allowed under `oauth`. URLs must use
+  `https`; `http` is accepted for `localhost` and `127.0.0.1` only, for testing.
+- **Older engines refuse the config.** Engines 2.0 to 3.30 will not load a config with `oauth`,
+  so they never serve its tools without sign-in.
+
 ## Browser clients
 
 MCP desktop clients and hosted connectors send no `Origin` header and connect as usual. A web page
