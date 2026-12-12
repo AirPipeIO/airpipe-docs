@@ -52,21 +52,17 @@ in the directory it starts in, or `--api-key-file` (see
 
 ### Running on Windows
 
-Configs run on Windows as they do on Linux and macOS. A `code:` action that uses Node built-ins
-such as `node:crypto` needs the JavaScript runtime, which has a Windows build: install it beside
-the engine with `airpipe runtime install js-deno` (see
-[runtime commands](/docs/configuration/airpipe-runtime)). Scripts that import nothing run
-without it.
+Configs run on Windows as they do on Linux and macOS. A `code:` action that imports a module,
+either a Node built-in such as `node:crypto` or an npm package it declares under `dependencies`,
+needs the JavaScript runtime, which has a Windows build: install it beside the engine with
+`airpipe runtime install js-deno` (see
+[runtime commands](/docs/configuration/airpipe-runtime)). npm packages on Windows need engine
+3.31.0 or later. Scripts that import nothing run without the runtime.
 
-Two features need Linux or macOS today:
-
-- npm packages that a `code:` action declares under `dependencies`: the Windows runtime does not
-  install them yet.
-- The `docker` backend of a `discover` action, which talks to the Docker Engine over its unix
-  socket. Use the `dns` backend, which resolves a Compose service name to every container, or
-  `static`.
-
-WSL2 and Docker Desktop run the Linux build, where both work.
+One feature needs Linux or macOS today: the `docker` backend of a `discover` action, which talks
+to the Docker Engine over its unix socket. Use the `dns` backend, which resolves a Compose service
+name to every container, or `static`. WSL2 and Docker Desktop run the Linux build, where it
+works.
 
 `setup.sh`, which installs Air Pipe as a service that starts at boot, is for Linux and macOS. To
 run Air Pipe as a service on a Windows machine, use one of these:
