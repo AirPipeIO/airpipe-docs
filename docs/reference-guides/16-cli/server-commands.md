@@ -187,6 +187,30 @@ The engine does not start if an entry is not an IP address or a CIDR range, and 
 entry. A config's own `network.trusted_proxies` still applies to its `network` rules.
 *(Added in engine 3.32.0.)*
 
+### Stopping the engine {#stopping}
+
+On SIGTERM or SIGINT (Ctrl+C; on Windows also Ctrl+Break and closing the console) the engine
+drains, then exits with code 0:
+
+1. It takes no new connections, `/readyz` answers 503, and it starts no new scheduled run.
+2. It finishes the HTTP requests and scheduled runs in flight.
+3. It tells each WebSocket and MQTT client to reconnect (see
+   [realtime restarts](/docs/features/realtime#restarts)), at up to 500 clients a second, or faster
+   when that would take more than a quarter of the grace.
+4. It ships its last request counts and exits.
+
+`AIRPIPE__SHUTDOWN_GRACE_SECS` (0 to 3600, default 8) is the longest the drain may take; work
+still in flight then is cut off, and the log says what was left. Keep it a few seconds under the
+time your platform waits before it kills the process, so the last counts are always shipped:
+
+| Platform | Waits before killing | Set `AIRPIPE__SHUTDOWN_GRACE_SECS` to |
+|---|---|---|
+| `docker stop` | 10 s (`--time` / `stop_grace_period`) | 8 (the default) or `stop_grace_period` less 5 |
+| Kubernetes | `terminationGracePeriodSeconds` (30 s unless set) | that less 5 (the Helm chart and manifests do this) |
+| systemd | `TimeoutStopSec` (30 s in the unit the installer writes, 90 s in a unit without it) | as long as your longest request or job, under that |
+
+A second signal stops the engine at once (exit code 1). *(Added in engine 3.31.0.)*
+
 ### Prometheus metrics bind
 
 The Prometheus `/metrics` endpoint is served on its **own** listener — separate from the API bind above — so it is not exposed alongside your public API. `--metrics-address` (env `AIRPIPE__METRICS_BIND`) controls it, default **`127.0.0.1:9090`** (loopback):

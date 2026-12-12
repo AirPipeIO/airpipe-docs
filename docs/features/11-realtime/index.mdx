@@ -87,4 +87,60 @@ Publish to every subscriber from any pipeline with a `ws_publish` action (or `mq
 Ready-made packs: **Realtime WebSocket Channels**, **Realtime MQTT Broker**, **Realtime Public Feed**,
 **Realtime MQTT Public Stream** (Marketplace).
 
+## Restarts and reconnecting {#restarts}
+
+When an engine stops for a deploy, a `docker stop`, a Kubernetes rollout or Ctrl+C, it drains
+before it exits:
+
+- It takes no new connections and finishes the requests and scheduled runs already in flight.
+- Each WebSocket client gets close code `1012` (Service Restart). Each MQTT 5 client gets a
+  DISCONNECT with reason code `0x8B` (Server shutting down). An MQTT 3.1.1 connection is closed,
+  since MQTT 3.1.1 has no DISCONNECT from the server.
+- Presence members on that engine leave their channels, so members on other nodes see a `leave`.
+- A connection that arrives while it drains is refused: a WebSocket upgrade gets `503` with
+  `Retry-After: 2`; an MQTT 5 CONNECT gets CONNACK `0x88` (Server unavailable), and MQTT 3.1.1
+  return code `0x03`.
+
+The drain lasts as long as the work in flight, up to `AIRPIPE__SHUTDOWN_GRACE_SECS` (8 seconds
+unless you set it; see [stopping the engine](/docs/configuration/server#stopping)). With nothing in
+flight it takes well under a second. A second stop signal ends it at once. An MQTT client's Will
+message is not published when the engine drains it, because the client is expected back in moments.
+
+Clients reconnect after a drain the way they reconnect after any dropped connection. Wait a short,
+random time first, and double it after each failed attempt, so clients do not all arrive in the same
+instant; then subscribe again (and enter presence again). A subscriber that must not miss a message
+can ask for the recent ones with [`history`](/docs/features/realtime/websocket#history).
+
+```js
+// Reconnect with a growing, random delay, and subscribe again after each reconnect.
+const url = process.env.AP_WS_URL; // wss://api.airpipe.io/ws/<org>/production/live?api_key=...
+
+function connect(delay = 500) {
+  const ws = new WebSocket(url);
+  let retrying = false;
+  const retry = (why) => {
+    if (retrying) return; // a failed socket can report both error and close
+    retrying = true;
+    const wait = delay + Math.random() * delay;
+    console.log(`${why}, reconnecting in ${Math.round(wait)} ms`);
+    setTimeout(() => connect(Math.min(delay * 2, 30000)), wait);
+  };
+  ws.onopen = () => {
+    delay = 500; // connected: the next reconnect starts quick again
+    ws.send(JSON.stringify({ ap_subscribe: "room/live" }));
+  };
+  ws.onmessage = (e) => console.log("message", e.data);
+  // 1012: the server is restarting (a deploy). Any other code: the network or the server.
+  ws.onclose = (e) => retry(`closed ${e.code}`);
+  ws.onerror = () => retry("could not connect");
+}
+
+connect();
+```
+
+In a browser, set `url` to your endpoint instead of reading `process.env`. MQTT client libraries
+(MQTT.js, Paho, the AWS IoT SDKs) reconnect on their own when their reconnect option is on; turn it
+on, and resubscribe in their `connect` callback unless the session is persistent. *(Added in engine
+3.31.0.)*
+
 Next: **[WebSocket channels →](/docs/features/realtime/websocket)**

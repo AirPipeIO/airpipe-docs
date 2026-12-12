@@ -175,7 +175,7 @@ name the file with `AIRPIPE_API_KEY_FILE`, in place of the `AIRPIPE_API_KEY` ent
 | Path | Reports | Use for |
 |---|---|---|
 | `/livez` | The process is serving HTTP | Liveness |
-| `/readyz` | Configs are loaded; 503 until then | Readiness |
+| `/readyz` | Configs are loaded; 503 until then, and while the pod drains | Readiness |
 
 `/livez` deliberately ignores dependencies. If it failed because Postgres was
 down, a database blip would become a cluster-wide restart loop — restarting a
@@ -183,6 +183,12 @@ pod does not fix a database.
 
 `/readyz` returning 503 before configs load is what makes a rollout safe: a pod
 that is not ready stays out of the Service, and out of the mesh peer list.
+
+When a pod is stopped it drains: it finishes the requests and scheduled runs in
+flight, tells its WebSocket and MQTT clients to reconnect, ships its last counts
+and exits, within `AIRPIPE__SHUTDOWN_GRACE_SECS`. The manifests and the Helm chart
+set that 5 seconds under `terminationGracePeriodSeconds`; raise both together if
+your jobs run longer. See [stopping the engine](/docs/configuration/server#stopping).
 
 **Probe these paths, never a config route.** Every other path runs through the
 request pipeline and is metered, so probing one at a 10-second interval across
