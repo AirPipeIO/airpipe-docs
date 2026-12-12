@@ -6,13 +6,73 @@ slug: /install/windows
 
 # Windows
 
-A native Windows build is on the roadmap. Today, the recommended ways to run
-Air Pipe on Windows are:
+Air Pipe runs natively on 64-bit Windows 10 and 11 (x86_64) as `airpipe.exe`. You can also run
+it inside WSL2 or as a container under Docker Desktop.
 
-- **WSL2 (Ubuntu)** — install inside a WSL2 Linux distribution and follow the
-  [Linux instructions](./linux.mdx). This is the closest experience to a
-  native install.
-- **Container** — run the official image with Docker Desktop. See
-  [Container](./container.mdx).
+### Install `airpipe.exe`
+
+In PowerShell, download the latest release, check it against its published SHA-256 and put it
+in your user's programs folder:
+
+```powershell
+$v = (curl.exe -fsSL https://download.airpipe.io/latest.version).Trim()
+$dir = "$env:LOCALAPPDATA\Programs\airpipe"
+New-Item -ItemType Directory -Force $dir | Out-Null
+curl.exe -fsSLo "$dir\airpipe.exe" "https://download.airpipe.io/$v/windows/x86_64/airpipe.exe"
+$want = (curl.exe -fsSL "https://download.airpipe.io/$v/windows/x86_64/airpipe.exe.sha256").Split(" ")[0]
+if ((Get-FileHash "$dir\airpipe.exe" -Algorithm SHA256).Hash -ne $want) { Remove-Item "$dir\airpipe.exe"; throw "checksum mismatch: not installing" }
+& "$dir\airpipe.exe" --version
+```
+
+To install a particular version, set `$v` to it (for example `$v = "3.29.1"`) instead of
+reading `latest.version`. No administrator rights are needed.
+
+Add the folder to your user's `PATH` so `airpipe` works in any new terminal:
+
+```powershell
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if (";$userPath;" -notlike "*;$dir;*") { [Environment]::SetEnvironmentVariable("Path", "$userPath;$dir", "User") }
+```
+
+### Sign in and start
+
+Open a new terminal, then:
+
+```powershell
+airpipe login
+mkdir configs
+airpipe server --config-dir .\configs
+```
+
+`airpipe login` signs in through your browser and stores the engine's credentials in
+`%USERPROFILE%\.airpipe`, readable only by your user. To use an API key instead, create one at
+https://app.airpipe.io/apikeys and give it to the engine with `AIRPIPE_API_KEY`, a `.env` file
+in the directory it starts in, or `--api-key-file` (see
+[API key](/docs/configuration/server#api-key)).
+
+### Running on Windows
+
+Configs run on Windows as they do on Linux and macOS. A `code:` action that uses Node built-ins
+such as `node:crypto` needs the JavaScript runtime, which has a Windows build: install it beside
+the engine with `airpipe runtime install js-deno` (see
+[runtime commands](/docs/configuration/airpipe-runtime)). Scripts that import nothing run
+without it.
+
+Two features need Linux or macOS today:
+
+- npm packages that a `code:` action declares under `dependencies`: the Windows runtime does not
+  install them yet.
+- The `docker` backend of a `discover` action, which talks to the Docker Engine over its unix
+  socket. Use the `dns` backend, which resolves a Compose service name to every container, or
+  `static`.
+
+WSL2 and Docker Desktop run the Linux build, where both work.
+
+`setup.sh`, which installs Air Pipe as a service that starts at boot, is for Linux and macOS. To
+run Air Pipe as a service on a Windows machine, use one of these:
+
+- **WSL2 (Ubuntu)**: install inside a WSL2 distribution with systemd enabled and follow the
+  [Linux instructions](./linux.mdx).
+- **Container**: run the official image with Docker Desktop. See [Container](./container.mdx).
 
 Once you have a running instance, continue with the Getting Started tutorial.
