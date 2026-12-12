@@ -77,6 +77,11 @@ ws.onopen = () => ws.send(JSON.stringify({ ap_subscribe: "updates" }));
 ws.onmessage = (e) => console.log(JSON.parse(e.data));   // {ap_channel:"updates", data:{…}}
 ```
 
+A browser on any site can connect to the engine through its public name, as above. A self-hosted
+engine refuses a page on a public site that reaches it through a local address such as
+`ws://127.0.0.1:<port>`; see [browser origins](/docs/configuration/server#browser-origins-websocket-mqtt-over-websocket-and-mcp)
+to list the sites you trust.
+
 Publish to every subscriber from any pipeline with a `ws_publish` action (or `mqtt_publish` for MQTT).
 
 Ready-made packs: **Realtime WebSocket Channels**, **Realtime MQTT Broker**, **Realtime Public Feed**,

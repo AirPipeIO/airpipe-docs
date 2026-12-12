@@ -280,3 +280,13 @@ How it behaves:
 The credential is forwarded from the request's `Authorization: Bearer …` or
 `airpipe-jwt` header and reaches the authorizer as `a|headers::airpipe-jwt|`.
 Each distinct authorizer runs at most once per `tools/list`.
+
+## Browser clients
+
+MCP desktop clients and hosted connectors send no `Origin` header and connect as usual. A web page
+that calls the MCP endpoint from a browser sends one, and the engine checks it as the MCP transport
+spec requires: a page on a public site may not reach an engine through a local address such as
+`http://127.0.0.1:<port>/mcp`, and pages that point their own domain at your machine (DNS rebinding)
+are refused. Pages on `localhost` and your local network, MCP Inspector included, are allowed. See
+[browser origins](/docs/configuration/server#browser-origins-websocket-mqtt-over-websocket-and-mcp)
+to list the sites you trust.

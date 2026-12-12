@@ -58,10 +58,10 @@ The `server` command needs an API key (see [API key](#api-key) below) and one of
 Usage: `airpipe-agent server --config-dir my/airpipe-configs/`
 
 ```console
-{"msg":"starting up","level":"INFO","ts":"2024-03-29T09:47:58.388111736Z","mode":"server","svc":"airpipe","configs_local":1,"git_version":"4214b8a"}
-{"msg":"establishing db connections","level":"INFO","ts":"2024-03-29T09:47:58.64216329Z","mode":"server","svc":"airpipe"}
-{"msg":"starting config poller","level":"INFO","ts":"2024-03-29T09:47:58.642454032Z","mode":"server","svc":"airpipe"}
+{"timestamp":"2026-12-12T02:15:30.689394Z","level":"INFO","target":"airpipe_agent::arguments","fields":{"message":"starting up","version":"3.30.1","git_version":"v3.30.1","host":"my-server","target":"x86_64-unknown-linux-gnu","configs_local":1}}
 ```
+
+`host` is the name of the machine the engine runs on and `target` is the platform the binary was built for.
 
 ### API key
 
@@ -119,6 +119,43 @@ The airpipe agent supports standard log levels and defaults to info when run wit
 By default `airpipe-agent` will run on the default address, using the `--address` flag you can specify what endpoint you want airpipe to run on.
 
 By default `airpipe-agent` will run on port `4111` specific the `--port` flag to run on a different port
+
+### Browser origins (WebSocket, MQTT over WebSocket and MCP)
+
+Browsers send an `Origin` header when a web page opens a WebSocket or calls an API on another site.
+The engine checks it on `/ws/...`, `/mqtt` and `/mcp`, so a page on some other website cannot use a
+visitor's browser to reach an engine on their machine or their network. The MCP transport spec
+requires this check.
+
+By default:
+
+- Requests without an `Origin` header (scripts, SDKs, MCP desktop clients, other servers) are allowed.
+- A page served from this machine or the local network may reach any engine. That covers
+  `localhost`, `*.localhost`, loopback, private and link-local addresses, single-label names such as
+  `intranet`, and names under `.local`, `.internal`, `.home.arpa` and `.lan`.
+- A page on a public site may reach the engine through a public name, such as
+  `wss://api.example.com/ws/...` behind your proxy. This is how browser apps normally connect.
+- A page on a public site may not reach the engine through a local address or name
+  (`ws://127.0.0.1:<port>`, `ws://localhost:<port>`, `ws://10.0.0.5:<port>`). A page that points
+  its own domain at your machine (DNS rebinding) is refused as well, and so is `Origin: null`, which
+  sandboxed frames and pages opened from `file://` in Chrome send.
+
+A refused request gets `403` with a JSON body that says why and which setting would allow it.
+
+Two settings change this:
+
+- `AIRPIPE__ALLOWED_ORIGINS`: the sites that may connect, comma-separated, for example
+  `https://app.example.com,https://*.example.com,http://localhost:*`. Once it is set, only those
+  sites and the engine's own origin are allowed. `*` allows any site, and `null` allows
+  `Origin: null`. A `*.` host matches subdomains, not the bare domain; a `:*` port matches any port,
+  and no port means the scheme's default.
+- `AIRPIPE__ALLOWED_HOSTS`: the host names browsers may use to reach the engine, comma-separated,
+  for example `api.example.com,*.internal.example.com`. Set it when the engine runs in a container
+  or behind a proxy on a developer machine, where it cannot tell a rebound name from your own.
+
+The engine does not start if an entry cannot be read, and the error names the entry. On Air Pipe
+Cloud the engine is always reached through a public name, so browser apps on any site connect as
+before. *(Added in engine 3.30.1.)*
 
 ### Prometheus metrics bind
 
