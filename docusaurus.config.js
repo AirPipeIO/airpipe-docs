@@ -27,7 +27,6 @@ const config = {
   // If you aren't using GitHub pages, you don't need these.
 
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "warn",
   onBrokenAnchors: "warn",
 
   // Even if you don't use internationalization, you can use this field to set
@@ -202,6 +201,9 @@ const config = {
     // pages are .md so external pack READMEs (full of `{` and `<`) don't break
     // the MDX parser.
     format: "detect",
+    hooks: {
+      onBrokenMarkdownLinks: "warn",
+    },
   },
   themes: [
     "docusaurus-theme-github-codeblock",
