@@ -23,13 +23,14 @@ Version: 3.11.2
 Usage: airpipe <COMMAND>
 
 Commands:
-  server   Air Pipe Engine: Server Mode
-  cli      Air Pipe Engine: CLI Mode
-  login    Air Pipe Engine: connect this machine to your account
-  logout   Air Pipe Engine: forget this machine's stored credentials
-  whoami   Air Pipe Engine: show what this machine is connected to
-  runtime  Air Pipe Engine: manage script runtimes for the code: action
-  help     Print this message or the help of the given subcommand(s)
+  server    Air Pipe Engine: Server Mode
+  cli       Air Pipe Engine: CLI Mode
+  login     Air Pipe Engine: connect this machine to your account
+  logout    Air Pipe Engine: forget this machine's stored credentials
+  whoami    Air Pipe Engine: show what this machine is connected to
+  runtime   Air Pipe Engine: manage script runtimes for the code: action
+  validate  Air Pipe Engine: check configs offline (no API key or network), for CI and pre-commit
+  help      Print this message or the help of the given subcommand(s)
 
 Options:
   -h, --help     Print help
