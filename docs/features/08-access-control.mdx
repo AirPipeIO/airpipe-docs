@@ -57,5 +57,13 @@ network:
   trusted_proxies: ["10.0.0.0/8"]
 ```
 
+To set the proxies once for every config, start the engine with `AIRPIPE__TRUSTED_PROXIES` (see
+[Client IP behind a proxy](../reference-guides/16-cli/server-commands.md#client-ip-behind-a-proxy)).
+It also decides `a|ip::client|`, so a config that records who called it gets the address a client
+cannot choose. A config's own `trusted_proxies` still applies to its `network` rules.
+
+MCP tool calls run with the caller's IP address and user agent, so `network` rules, rate limits and
+`a|ip|` apply to a tool call as they do to an HTTP request. *(Engine 3.32.0.)*
+
 `geo` and `asn` rules require IP resolution; set `require_resolution: true` to
 deny requests whose location/ASN cannot be determined.

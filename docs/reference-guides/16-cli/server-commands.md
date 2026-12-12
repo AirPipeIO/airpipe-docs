@@ -157,6 +157,36 @@ The engine does not start if an entry cannot be read, and the error names the en
 Cloud the engine is always reached through a public name, so browser apps on any site connect as
 before. *(Added in engine 3.30.1.)*
 
+### Client IP behind a proxy
+
+`a|ip::client|` and `network` rules with `source: client` use the caller's IP address. With no
+proxy list set, that is the leftmost `X-Forwarded-For` entry, then `X-Real-IP`, then the address
+that connected. A client writes its own `X-Forwarded-For`, so when the engine runs behind a load
+balancer, a reverse proxy or a CDN, tell it which proxies to believe:
+
+```bash
+AIRPIPE__TRUSTED_PROXIES="10.0.0.0/8,192.168.1.10" airpipe server --config-dir ./configs
+```
+
+The value is a comma-separated list of IP addresses and CIDR ranges, IPv4 or IPv6. The engine
+starts from the address that connected and walks `X-Forwarded-For` from the right, skipping every
+hop in the list. The first address that is not one of your proxies is the client:
+
+| Connected from | `X-Forwarded-For` | List | Client |
+|---|---|---|---|
+| `10.0.0.2` | `203.0.113.66, 198.51.100.7` | `10.0.0.0/8` | `198.51.100.7` |
+| `10.0.0.2` | `198.51.100.7, 10.0.0.9` | `10.0.0.0/8` | `198.51.100.7` |
+| `10.0.0.2` | none | `10.0.0.0/8` | `10.0.0.2` |
+| `198.51.100.7` | `203.0.113.66` | `10.0.0.0/8` | `198.51.100.7` |
+
+A client can add entries to the left of the chain but not past your proxies, so the address it
+writes is never taken. List every proxy between the internet and the engine: behind Cloudflare,
+add [Cloudflare's IP ranges](https://www.cloudflare.com/ips/) as well as your own proxy.
+
+The engine does not start if an entry is not an IP address or a CIDR range, and the error names the
+entry. A config's own `network.trusted_proxies` still applies to its `network` rules.
+*(Added in engine 3.32.0.)*
+
 ### Prometheus metrics bind
 
 The Prometheus `/metrics` endpoint is served on its **own** listener — separate from the API bind above — so it is not exposed alongside your public API. `--metrics-address` (env `AIRPIPE__METRICS_BIND`) controls it, default **`127.0.0.1:9090`** (loopback):
