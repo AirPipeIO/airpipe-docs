@@ -140,3 +140,49 @@ interfaces:
               exp: 1d
               data: [email]
 ```
+## Signing with a private key
+
+A token signed with a shared secret can only be checked by something that holds the secret. Sign
+with a private key instead and anyone can check it with the public key, or with a JWKS document
+you publish. Give `private_key` (a PEM key, PKCS#8 for EC and Ed25519) and `alg` in place of
+`secret`, and name the key with `kid` so verifiers pick it from your JWKS:
+
+```yaml
+- add_jwt:
+    key: access_token
+    private_key: a|env::JWT_PRIVATE_KEY|
+    alg: ES256        # RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384 or EdDSA
+    kid: key-2026-12
+    typ: at+jwt       # optional header; at+jwt marks an OAuth access token (RFC 9068)
+    exp: 1h
+    data:
+      sub: a|GetUserDetails::uuid|
+      aud: https://api.example.com/orders
+```
+
+A config refuses to mint when the key does not match the algorithm (an EC key with `RS256`, a
+secret with `ES256`), or when it has both a `secret` and a `private_key`. *(Engine 3.32.0.)*
+
+## Accepting more than one key
+
+`is_valid_jwt` also takes a list. The token passes when one entry verifies it, and the next action
+gets that entry's claims. Each entry keeps its own key and algorithm, so one never stands in for
+another. A typical use is accepting your own sessions alongside tokens from an identity provider:
+
+```yaml
+- name: CheckToken
+  input: a|headers|
+  assert:
+    http_code_on_error: 401
+    tests:
+      - value: authorization
+        is_authorization: true
+        is_valid_jwt:
+          - a|var::JWT_SECRET|                       # your sessions (HS256)
+          - jwks_url: https://YOUR.auth0.com/.well-known/jwks.json
+            iss: https://YOUR.auth0.com/
+            aud: https://api.example.com/orders
+```
+
+If a JWKS cannot be fetched, only its entry fails: a token another entry accepts still passes. An
+empty list accepts no token. *(Engine 3.32.0.)*
