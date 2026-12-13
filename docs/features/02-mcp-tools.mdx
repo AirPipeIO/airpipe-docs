@@ -329,6 +329,56 @@ user's claims with `is_valid_jwt`.
 | `resource` | The server's public URL, which tokens must name as their audience. Managed engines default to the server's `https://api.airpipe.io/…` address. Self-hosted engines need it set, because an engine cannot know the public name it is reached by. |
 | `audience` | The `aud` to require when your provider cannot put the server's URL in its tokens (an Auth0 API identifier, an Entra application ID URI). Defaults to `resource`. |
 | `jwks_url` | Where the signing keys are, for a provider whose metadata names none. Defaults to the provider's `jwks_uri`. |
+| `tools_check_other_tokens` | `true` lets a token your providers did not issue go on to the tools, which check it themselves. See [Keeping your own API tokens](#keeping-your-own-api-tokens). Default `false`. Engine ≥ **3.32.0**. |
+
+### Keeping your own API tokens
+
+A server that already hands out its own tokens (an API token a user pastes into their MCP client)
+can add sign-in without breaking them. Set `tools_check_other_tokens: true` and have every tool
+check its token, accepting either kind with an `is_valid_jwt` list:
+
+```yaml
+mcp_servers:
+  orders:
+    title: Orders
+    default: true
+    oauth:
+      authorization_servers: [https://acme.us.auth0.com/]
+      resource: https://mcp.acme.com/mcp
+      tools_check_other_tokens: true
+
+interfaces:
+  orders/list:
+    output: http
+    method: POST
+    mcp:
+      enabled: true
+      tool_name: list_orders
+      description: List the caller's orders.
+    actions:
+      - name: CheckToken
+        input: a|headers|
+        assert:
+          http_code_on_error: 401
+          tests:
+            - value: airpipe-jwt
+              is_not_null: true
+              is_valid_jwt:
+                - secret: a|env::API_TOKEN_SECRET|             # the tokens you hand out
+                  aud: https://mcp.acme.com/mcp
+                - jwks_url: https://acme.us.auth0.com/.well-known/jwks.json
+                  iss: https://acme.us.auth0.com/
+                  aud: https://mcp.acme.com/mcp
+```
+
+With it on:
+
+- a request with no token still gets the `401` that starts sign-in;
+- a token one of `authorization_servers` issued is still checked before any tool runs (an expired
+  one gets `401` with `error="invalid_token"`, so the client refreshes it);
+- any other token goes on to the tool, and the tool's own check decides. A tool that does not
+  check its token would serve anyone, so leave the setting off unless every tool on the server
+  does.
 
 Setting up the provider:
 
