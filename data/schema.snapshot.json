@@ -6149,7 +6149,7 @@
           ]
         },
         "trusted_proxies": {
-          "description": "Trusted proxy CIDRs. When set, the client IP is resolved by walking the\n`X-Forwarded-For` chain from the right and skipping these hops, which\ndefeats client-supplied header spoofing. Without it, `source: client`\ntrusts the leftmost (spoofable) XFF entry.",
+          "description": "Trusted proxy CIDRs. When set, the client IP is resolved starting from the\naddress that connected: if it is listed, the `X-Forwarded-For` chain is\nwalked from the right, skipping listed hops, and the first address not\nlisted is the client. A connecting address that is not listed is the\nclient, so list your load balancer (or `127.0.0.1/32` for a proxy on the\nsame host). This defeats client-supplied header spoofing. Without it,\n`source: client` trusts the leftmost (spoofable) XFF entry.",
           "type": [
             "array",
             "null"
