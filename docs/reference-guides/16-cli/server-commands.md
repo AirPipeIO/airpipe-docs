@@ -101,7 +101,7 @@ From 3.29.1 the engine removes `AIRPIPE_API_KEY` from its environment once it ha
 
 ### Environment Variables
 
-Airpipe offers a `--dotenv` flag to specify any environment specific variables that AirPipe configurations require.
+Air Pipe offers a `--dotenv` flag to specify any environment specific variables that Air Pipe configurations require.
 
 ### Log Levels
 

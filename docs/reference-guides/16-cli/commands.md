@@ -4,13 +4,13 @@ slug: /configuration/airpipe-agent
 displayed_sidebar: referenceSidebar
 ---
 
-# Basic AirPipe Agent Features
+# Basic Air Pipe Agent Features
 
 <!-- add airpipe tutorial link -->
 
-| Hands-on: Airpipe: Get Started tutorials
+| Hands-on: Air Pipe: Get Started tutorials
 
-The Airpipe Agent accepts two commands `airpipe-agent server` or `airpipe-agent cli` depending in which mode you choose to run the agent.
+The Air Pipe Agent accepts two commands `airpipe-agent server` or `airpipe-agent cli` depending in which mode you choose to run the agent.
 
 To view a list of available commands run `airpipe-agent --help`
 

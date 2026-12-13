@@ -45,7 +45,7 @@ scrape_configs:
   - job_name: airpipe
     static_configs:
       # engine >= 1.7.2: the dedicated metrics bind (default 127.0.0.1:9090).
-      # If Prometheus runs elsewhere, start AirPipe with --metrics-address 0.0.0.0:9090.
+      # If Prometheus runs elsewhere, start Air Pipe with --metrics-address 0.0.0.0:9090.
       - targets: ["127.0.0.1:9090"]
 ```
 

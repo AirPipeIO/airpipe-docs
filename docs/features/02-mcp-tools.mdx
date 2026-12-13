@@ -232,7 +232,7 @@ requires whatever auth the interface enforces).
 When the tool catalog itself is sensitive — for example a managed endpoint you
 offer to your own customers, where different callers should see different tools —
 set `list_authorizer` to the name of an interface that decides visibility. When a
-client lists tools, AirPipe runs that interface **with the caller's forwarded
+client lists tools, Air Pipe runs that interface **with the caller's forwarded
 credential**; the tool appears only if it returns `2xx`. It reuses the exact same
 auth you already write for calls (your JWT, your secret, your claims):
 
