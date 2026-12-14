@@ -35,8 +35,20 @@ other. It's a starting point you own, not a black box.
 
 Air Pipe also exposes a **management MCP server**, so an MCP-capable client
 (Claude Code, Claude Desktop, Cursor, …) can author, validate, and deploy
-configs conversationally. Point your client at Air Pipe's MCP endpoint with a
-bearer token and these tools become available:
+configs conversationally. Add `https://api.airpipe.io/mcp` to your client and
+connect in either of two ways:
+
+- **Sign in with OAuth.** Clients that support MCP sign-in (Claude, ChatGPT,
+  Cursor, the MCP Inspector) open Air Pipe's sign-in page when you connect. You
+  sign in, choose which organizations the client may use, and approve. The
+  client only sees the organizations you approved, refreshes its own access,
+  and appears on the app's MCP tokens page, where **Sign out** disconnects it at
+  once.
+- **Paste an MCP token.** Create one on the app's MCP tokens page and send it as
+  `Authorization: Bearer <token>`. This suits clients without MCP sign-in and
+  scripts. Revoking the token stops it at the next call.
+
+Either way, these tools become available:
 
 | Tool | Purpose |
 |---|---|
