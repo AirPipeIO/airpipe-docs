@@ -404,6 +404,68 @@ Behaviour worth knowing:
 - **Older engines refuse the config.** Engines 2.0 to 3.30 will not load a config with `oauth`,
   so they never serve its tools without sign-in.
 
+### Sign in with Air Pipe
+
+You can skip running an identity provider and let people sign in with their Air Pipe account.
+Your team connects from Claude, ChatGPT, Cursor or any MCP client with the account they already
+use for Air Pipe, and your tools learn who they are and which roles they hold.
+
+1. In the app, open **Organization Settings** and turn on **Sign in with Air Pipe for your MCP
+   servers**. Choose who can sign in: members of the organization (the default) or anyone with an
+   Air Pipe account. The card shows your organization's issuer URL.
+2. Name that issuer on the server:
+
+```yaml
+mcp_servers:
+  team:
+    title: Team tools
+    default: true
+    oauth:
+      authorization_servers: [https://api.airpipe.io/accounts/oauth/o/<org-uuid>]
+      scopes: [mcp]
+      # resource: https://mcp.example.com/mcp      # self-hosted engines: the server's public URL
+```
+
+It works the same on managed and self-hosted engines (≥ **3.31.0**). Each organization has its own
+issuer, so a token issued for another organization never passes your server's check, and each
+token names the one server it was issued for.
+
+The access token tells your tools who signed in:
+
+| Claim | Value |
+|---|---|
+| `sub` | The user's Air Pipe ID. |
+| `email`, `name` | The user's email address and name. |
+| `org` | Your organization's ID. |
+| `member` | `true` for the owner and anyone holding a role in the organization; `false` for other users when anyone may sign in. |
+| `roles` | The names of the user's roles in your organization, plus `owner` for its owner. |
+| `aud` | The server's URL. |
+| `client_id`, `scope`, `jti` | The MCP client, `mcp`, and the token's ID. |
+
+A tool reads them with `is_valid_jwt`, and later steps use them as `a|Who::email|`,
+`a|Who::roles|` and so on:
+
+```yaml
+      - name: Who
+        input: a|headers|
+        assert:
+          http_code_on_error: 401
+          tests:
+            - value: airpipe-jwt
+              is_not_null: true
+              is_valid_jwt:
+                - jwks_url: https://api.airpipe.io/accounts/oauth/jwks
+                  iss: https://api.airpipe.io/accounts/oauth/o/<org-uuid>
+                  aud: https://mcp.example.com/mcp
+        post_transforms:
+          - extract_value: jwt_claims
+```
+
+Access tokens last 15 minutes and the client refreshes them on its own. Every refresh checks the
+setting and the user's membership again, so turning sign-in off, or removing someone from the
+organization, stops their client at its next refresh. Each person sees their sign-ins on the MCP
+page in the app and can sign any of them out there.
+
 ## Browser clients
 
 MCP desktop clients and hosted connectors send no `Origin` header and connect as usual. A web page
