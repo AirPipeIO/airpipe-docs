@@ -302,7 +302,9 @@ mcp_servers:
 
 Every request to the server needs a valid access token, except `ping`. Without one the engine
 answers `401` with `WWW-Authenticate: Bearer resource_metadata="…", scope="…"`, which is how the
-client learns where to sign in. The metadata it points to (RFC 9728) is served at:
+client learns where to sign in. To let MCP directories list the server without a token, see
+[Listing in MCP directories](#listing-in-mcp-directories). The metadata it points to (RFC 9728) is
+served at:
 
 | Server | Self-hosted | Managed |
 |---|---|---|
@@ -330,6 +332,7 @@ user's claims with `is_valid_jwt`.
 | `audience` | The `aud` to require when your provider cannot put the server's URL in its tokens (an Auth0 API identifier, an Entra application ID URI). Defaults to `resource`. |
 | `jwks_url` | Where the signing keys are, for a provider whose metadata names none. Defaults to the provider's `jwks_uri`. |
 | `tools_check_other_tokens` | `true` lets a token your providers did not issue go on to the tools, which check it themselves. See [Keeping your own API tokens](#keeping-your-own-api-tokens). Default `false`. Engine ≥ **3.32.0**. |
+| `public_discovery` | `true` answers `initialize` and the list methods without a token, so MCP directories can list the server; tool calls still need sign-in. See [Listing in MCP directories](#listing-in-mcp-directories). Default `false`. Engine ≥ **3.33.1**. |
 
 ### Keeping your own API tokens
 
@@ -392,8 +395,8 @@ Setting up the provider:
 
 Behaviour worth knowing:
 
-- **`oauth` covers the whole server**: its listing and every tool on it. Put public tools on a
-  second server without `oauth`.
+- **`oauth` covers the whole server**: its listing (unless `public_discovery` is on) and every
+  tool on it. Put public tools on a second server without `oauth`.
 - **Provider outages.** The provider's metadata is kept for an hour and its keys for five minutes.
   If the provider cannot be reached, the last good copies keep working for up to 24 hours, so
   signed-in clients stay connected, and the engine tries the provider again at most every
@@ -403,6 +406,39 @@ Behaviour worth knowing:
   `https`; `http` is accepted for `localhost` and `127.0.0.1` only, for testing.
 - **Older engines refuse the config.** Engines 2.0 to 3.30 will not load a config with `oauth`,
   so they never serve its tools without sign-in.
+
+### Listing in MCP directories
+
+MCP directories such as Glama, mcp.so and the crawlers that read the official MCP registry list a
+server, and run their health checks, by connecting without a token and asking for its tools. A
+server with `oauth` answers them with `401`, and a directory may then mark it unhealthy or show no
+tools. Set `public_discovery: true` to answer discovery without a token (engine ≥ **3.33.1**):
+
+```yaml
+mcp_servers:
+  orders:
+    title: Orders
+    default: true
+    oauth:
+      authorization_servers: [https://acme.us.auth0.com/]
+      scopes: [orders:read]
+      public_discovery: true
+```
+
+With it on:
+
+- `initialize`, `ping`, notifications, `tools/list`, `prompts/list`, `resources/list`,
+  `resources/templates/list` and the event stream answer without a token;
+- every other request, `tools/call` included, still needs a valid token. Without one it gets the
+  `401` that starts sign-in, so an MCP client signs in on its first tool call. The official MCP
+  SDK does this by itself;
+- a request that does carry a token is checked on every method, so an expired token still gets
+  `401` and the client refreshes it;
+- a tool with a [`list_authorizer`](#gating-discovery) stays hidden from a caller without a token;
+- on a managed server, a listing without a token is not billed.
+
+Anyone who knows the server's URL can then read its tool names, descriptions and input schemas,
+so leave it off for a server whose tool list is itself private.
 
 ### Sign in with Air Pipe
 
