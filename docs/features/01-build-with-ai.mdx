@@ -58,6 +58,19 @@ Either way, these tools become available:
 | `validate_config` | Schema-check a config without saving |
 | `create_config` / `update_config` / `edit_config` | Author and modify configs |
 | `deploy_config_revision` / `undeploy_config` / `toggle_config` | Ship it |
+| `delete_config` | Delete configs |
+| `create_module` / `get_module` / `list_modules` / `update_module` / `deploy_module_revision` / `undeploy_module` / `delete_module` | Manage [reusable modules](/docs/configuration/modules) |
+| `set_variable` / `list_variables` / `delete_variable` | Give a config the variables and secrets it reads as `a\|ap_var::NAME\|` |
+| `list_executions` / `get_execution` / `get_execution_stats` | See whether calls succeed, and why one failed |
+| `list_schedules` / `list_schedule_runs` / `get_schedule_run_output` | Check a scheduled job ran, and read what it returned |
+| `search_marketplace` / `inspect_pack_variables` / `install_pack` | Find a ready-made pack, set the variables it needs, install it |
+| `get_usage` / `get_limits` / `get_plan` | Units left and used per day, and the limits behind a 402 or 429 |
+
+`set_variable` creates the variable, or updates the one with that name, keeping
+any setting the call leaves out. A new one is stored as a secret (encrypted and
+never shown again) unless the call sets `encrypt: false`. The value passes
+through your conversation with the model, so set real keys this way only where
+you are happy for the model to see them, or set them in the app.
 
 A typical flow: ask your assistant to "build and deploy an API that…", it calls
 `plan_config` to draft + validate, `create_config` to save, then
