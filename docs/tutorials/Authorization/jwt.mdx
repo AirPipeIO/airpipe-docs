@@ -186,3 +186,11 @@ another. A typical use is accepting your own sessions alongside tokens from an i
 
 If a JWKS cannot be fetched, only its entry fails: a token another entry accepts still passes. An
 empty list accepts no token. *(Engine 3.32.0.)*
+
+A token that an entry with its own key accepts (a secret or a `public_key`) never waits on an
+identity provider: the provider's JWKS is fetched only for a token it could verify, one whose
+header names a `kid` and an asymmetric algorithm. Keys are used for five minutes, then fetched
+again. If the provider cannot be reached, the last good keys keep working for up to 24 hours, and
+the engine tries the provider again at most every 30 seconds, so an outage at the provider neither
+signs users out nor slows the requests that do not need it. MCP OAuth sign-in shares the same keys,
+so a tool that checks the token again fetches nothing. *(Engine 3.32.2.)*
