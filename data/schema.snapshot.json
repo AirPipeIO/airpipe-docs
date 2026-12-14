@@ -1303,7 +1303,7 @@
           ]
         },
         "http_code_on_error": {
-          "description": "HTTP status code to return when this specific test fails.\nTakes precedence over the parent `Assert.http_code_on_error`.",
+          "description": "HTTP status code to return when this specific test fails.\nTakes precedence over the parent `Assert.http_code_on_error`. When several failing tests\nset one, the first of them decides.",
           "type": [
             "integer",
             "null"
@@ -1849,7 +1849,7 @@
       ]
     },
     "JwtConfig": {
-      "description": "Configuration for the `is_valid_jwt` assertion.\n\nAccepts either a bare string (the HS256 shared secret — the original form,\nstill supported) or an object for asymmetric algorithms and OIDC providers:\n\n```yaml\n# HS256 (unchanged):\nis_valid_jwt: \"my-shared-secret\"\n\n# RS256/ES256 with a static PEM public key:\nis_valid_jwt:\n  alg: RS256\n  public_key: a|ap_var::IDP_PUBLIC_KEY|\n\n# RS256/ES256 verified against a provider's rotating JWKS (Auth0/Clerk/Cognito):\nis_valid_jwt:\n  jwks_url: https://YOUR.auth0.com/.well-known/jwks.json\n  alg: RS256          # optional; falls back to the token header's alg\n  iss: https://YOUR.auth0.com/\n  aud: https://your-api\n```",
+      "description": "Configuration for the `is_valid_jwt` assertion.\n\nAccepts either a bare string (the HS256 shared secret, the original form and\nstill supported) or an object for asymmetric algorithms and OIDC providers:\n\n```yaml\n# HS256 (unchanged):\nis_valid_jwt: \"my-shared-secret\"\n\n# RS256/ES256 with a static PEM public key:\nis_valid_jwt:\n  alg: RS256\n  public_key: a|ap_var::IDP_PUBLIC_KEY|\n\n# RS256/ES256 verified against a provider's rotating JWKS (Auth0/Clerk/Cognito):\nis_valid_jwt:\n  jwks_url: https://YOUR.auth0.com/.well-known/jwks.json\n  alg: RS256          # optional; falls back to the token header's alg\n  iss: https://YOUR.auth0.com/\n  aud: https://your-api\n\n# Any one of several keys: a session signed with a shared secret, or an OAuth access token\n# from a JWKS. Each entry keeps its own algorithm; the first that verifies wins.\nis_valid_jwt:\n  - a|env::AIRPIPE_JWT|\n  - jwks_url: https://api.example.com/oauth/jwks\n    iss: https://api.example.com/oauth\n```",
       "anyOf": [
         {
           "description": "Bare HS256 shared secret (back-compatible form).",
@@ -1858,6 +1858,13 @@
         {
           "description": "Structured verification config for HS*/RS*/ES*/EdDSA and JWKS.",
           "$ref": "#/$defs/JwtVerifyConfig"
+        },
+        {
+          "description": "Any one of these: the token passes if it verifies against one of them, each with its own\nkey, algorithm and claim checks. An empty list accepts nothing.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JwtConfig"
+          }
         }
       ]
     },
@@ -5346,7 +5353,39 @@
           "type": "string"
         },
         "secret": {
-          "type": "string"
+          "description": "HS256/384/512 shared secret. Give this or `private_key`, not both.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "private_key": {
+          "description": "PEM private key for RS*/PS*/ES*/EdDSA signing (PKCS#8 for EC and Ed25519), so anyone can\nverify the token with the public key or a JWKS. Give this or `secret`, not both.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alg": {
+          "description": "Signature algorithm: `HS256` (the default with `secret`), `HS384`, `HS512`, `RS256`,\n`RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384` or `EdDSA`. Required with\n`private_key`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kid": {
+          "description": "The `kid` header, naming the key so a verifier picks it from a JWKS.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "typ": {
+          "description": "The `typ` header. Default `JWT`; OAuth access tokens use `at+jwt` (RFC 9068).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "exp": {
           "type": [
@@ -5359,7 +5398,6 @@
       "additionalProperties": false,
       "required": [
         "key",
-        "secret",
         "data"
       ]
     },
@@ -6235,7 +6273,7 @@
       "description": "Which IP field from the incoming request is used as the authoritative source\nwhen evaluating `allow` and `deny` rules in an [`IpRule`].\n\nDefaults to `client` when not specified.",
       "oneOf": [
         {
-          "description": "Leftmost X-Forwarded-For entry (best-guess real client). Default.",
+          "description": "The request's client: the leftmost X-Forwarded-For entry, or with the engine's\nAIRPIPE__TRUSTED_PROXIES (or this policy's `trusted_proxies`) set, the first hop that is\nnot a listed proxy. Default.",
           "type": "string",
           "const": "client"
         },
@@ -6882,9 +6920,73 @@
           "description": "Serve this identity on the bare `/<org>/<env>/mcp` route, i.e. adopt the tools that name no\nserver. At most one per org+environment; ties resolve deterministically by config name.",
           "type": "boolean",
           "default": false
+        },
+        "oauth": {
+          "description": "Sign-in for this server through your own OAuth 2.1 authorization server (Auth0, Clerk,\nOkta, Keycloak, WorkOS or your own). Clients that connect by URL, such as Claude and\nChatGPT connectors, discover it, send the user to sign in there, and come back with an\naccess token. Absent = no sign-in at the transport; tools rely on their own checks.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/McpOAuth"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false
+    },
+    "McpOAuth": {
+      "description": "OAuth 2.1 for an MCP server, as the MCP authorization spec has it: the server is a protected\nresource (RFC 9728) and tokens come from the authorization servers named here.\n\nWith it, every request to the server except `ping` must carry `Authorization: Bearer <token>`:\na JWT access token (RFC 9068) signed by one of `authorization_servers`, issued for this server\n(`aud`), unexpired, and holding every scope in `scopes`. A request without one gets `401` and a\n`WWW-Authenticate` header naming this server's metadata document, which is how a client finds\nwhere to sign in. `public_discovery` lets a request without a token list the tools first. A tool's own checks (`is_valid_jwt`, `list_authorizer`) still run, with the\nsame token, for what each caller may do.\n\n```yaml\nmcp_servers:\n  orders:\n    title: Orders\n    default: true\n    oauth:\n      authorization_servers: [https://acme.us.auth0.com/]\n      scopes: [orders:read]\n```",
+      "type": "object",
+      "properties": {
+        "authorization_servers": {
+          "description": "Issuer URLs of the authorization servers whose tokens this server accepts. A token's\n`iss` must equal the issuer one of them publishes in its metadata.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scopes": {
+          "description": "Scopes a token must hold to use this server. Also advertised in the metadata document and\nnamed in the `401`, so the client asks for them when the user signs in.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resource": {
+          "description": "This server's URL as clients reach it, which is also the audience a token must name.\nManaged engines default to `https://api.airpipe.io/<org>/<env>/mcp[/<id>]`, the URL the\nrequest came to; a self-hosted engine has no trusted public name, so it must be set there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audience": {
+          "description": "The `aud` a token must carry, when your authorization server cannot put this server's URL\nthere (for example an Auth0 API whose identifier is not the URL). Default: the resource.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jwks_url": {
+          "description": "Where the signing keys are. Default: the `jwks_uri` in the authorization server's metadata.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tools_check_other_tokens": {
+          "description": "Let a token that none of `authorization_servers` issued go on to the tools, which check it\nthemselves. For a server that keeps accepting its own API tokens beside OAuth sign-in:\nevery tool must then check its token, for example with an `is_valid_jwt` step. A request\nwith no token still gets the sign-in challenge, and a token one of the servers issued is\nstill checked here (expired, wrong audience or bad signature is refused). Default: false,\nonly tokens from `authorization_servers` are accepted.",
+          "type": "boolean"
+        },
+        "public_discovery": {
+          "description": "Let a request with no token discover the server: `initialize`, `ping`, notifications, the\nlist methods (`tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`)\nand the event stream. MCP directories and their health checks list servers without\nsigning in, so this keeps the server listed. Anything that runs a tool (`tools/call` and\nthe rest) still gets the `401` sign-in challenge. A request that does carry a token is\nchecked on every method, so an expired token still gets the `401` that makes the client\nrefresh it, and a tool with a `list_authorizer` stays hidden from a caller without one.\nDefault: false, every request but `ping` needs a token.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "authorization_servers"
+      ]
     },
     "OnError": {
       "description": "A handler that runs when a run of this config fails.\n\nIt runs **after** the response has been decided and is never awaited, so it cannot add\nlatency to the request that failed, and its own failure cannot change what the caller\nreceived. A handler that fails is logged and dropped.",
