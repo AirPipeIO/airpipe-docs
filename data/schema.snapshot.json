@@ -759,7 +759,7 @@
           "description": "Per-item execution timeout for lookup iterations.\nControls how long each individual item in the lookup array is allowed to run.\nUse `timeout` to cap the total loop duration.\n\n## Example\n```yaml\nitem_timeout: 30s\n```"
         },
         "lookup_concurrency": {
-          "description": "Maximum number of lookup items to execute concurrently.\nDefaults to 10. Capped at 50 in managed run modes.\n\n## Example\n```yaml\nlookup_concurrency: 20\n```",
+          "description": "Maximum number of lookup items to execute concurrently, at least 1.\nDefaults to 10. Capped at 50 in managed run modes. Items run concurrently but answer in\ninput order: the Nth result is the Nth item's, whatever order the items finish in.\n\n## Example\n```yaml\nlookup_concurrency: 20\n```",
           "type": [
             "integer",
             "null"
@@ -768,7 +768,7 @@
           "minimum": 0
         },
         "lookup_partition": {
-          "description": "Separate per-item successes from failures in the lookup output. When true, the\naction returns `{ \"succeeded\": [...item data...], \"failed\": [{ item, http_code?, error?, data? }] }`\ninstead of a flat array, so a poller can advance its cursor / mark items `seen`\nonly for successes and let failed items be retried on the next run. Failed items\nare those whose iteration returned an HTTP code >= 400 or timed out.\n\n## Example\n```yaml\nlookup_partition: true\n```",
+          "description": "Separate per-item successes from failures in the lookup output. When true, the\naction returns `{ \"succeeded\": [...item data...], \"failed\": [{ item, http_code?, error?, data? }] }`\ninstead of a flat array, so a poller can advance its cursor / mark items `seen`\nonly for successes and let failed items be retried on the next run. Failed items\nare those whose iteration returned an HTTP code >= 400 or timed out. Both lists keep\nthe items' input order.\n\n## Example\n```yaml\nlookup_partition: true\n```",
           "type": [
             "boolean",
             "null"
@@ -6730,6 +6730,7 @@
           "$ref": "#/$defs/SecretKind"
         },
         "ttl": {
+          "description": "How long a self-hosted engine keeps a value it fetched, as a duration such as `30s`, `5m`\nor `1h`. After that the next read fetches it again, and reads that arrive while that fetch\nruns use the value it had. `\"false\"` fetches once and keeps the value until the engine\nrestarts or the secret's definition changes. Without `ttl` every read fetches. Managed\nengines fetch on every read.",
           "type": [
             "string",
             "null"
