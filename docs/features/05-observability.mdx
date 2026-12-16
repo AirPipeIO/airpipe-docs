@@ -79,12 +79,6 @@ request's root span joins the caller's trace.
 
 In CLI mode, spans are exported before the process exits.
 
-:::note
-With the fast path on (`AP_FASTPATH=1`), actions it runs have no spans of
-their own. The request, interface and outbound HTTP spans are still exported,
-in one trace.
-:::
-
 ## Quick local test (Jaeger)
 
 ```bash
