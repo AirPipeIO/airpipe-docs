@@ -197,7 +197,7 @@ function renderIndex(byCat) {
     "# Marketplace Examples",
     "",
     "Production-ready Air Pipe configurations you can deploy in one click. " +
-      "Every example below is a live marketplace pack — browse and install them at " +
+      "Every example below is a live marketplace pack. Browse and install them at " +
       `[app.airpipe.io/marketplace](${APP_MARKETPLACE}).`,
     "",
   ];
@@ -209,7 +209,7 @@ function renderIndex(byCat) {
       // Relative file link -> Docusaurus resolves to the real URL regardless
       // of routeBasePath. Avoids hardcoding the /docs prefix.
       lines.push(
-        `- [${row.name}](./${cat}/${row.slug}.md) — ${row.description || ""}`
+        `- [${row.name}](./${cat}/${row.slug}.md)${row.description ? `: ${row.description}` : ""}`
       );
     }
     lines.push("");

@@ -18,7 +18,7 @@ documented below.
 ## Success and failure: `expect_status`
 
 A response outside `expect_status` **fails the action**. The default is `2xx` (plus `304`),
-so a 4xx or 5xx upstream fails the step that called it — which is what makes `retry`,
+so a 4xx or 5xx upstream fails the step that called it, which is what makes `retry`,
 `run_when_failed` and `http_code_inherit_error` work without writing an assertion to
 translate a status into an outcome.
 
@@ -31,7 +31,7 @@ actions:
       method: POST
 ```
 
-A failed action **keeps its payload** — status, headers and body — so an error branch can
+A failed action **keeps its payload** (status, headers and body), so an error branch can
 still read them:
 
 ```yml
@@ -54,10 +54,10 @@ http:
 | `2xx` / `4xx` / `5xx` | a whole class |
 | `404` | one exact code |
 | `[2xx, 404]` | any of a list |
-| `any` | never fail on status — the status is only data |
+| `any` | never fail on status: the status is only data |
 
 `304 Not Modified` counts as success by default because RFC 9110 §15.4.5 defines it as the
-successful outcome of a conditional request whose validator matched — a poller using
+successful outcome of a conditional request whose validator matched: a poller using
 `If-None-Match` gets one on its happy path.
 
 ### The outcome is declared, not inferred
@@ -66,7 +66,7 @@ successful outcome of a conditional request whose validator matched — a poller
 decides the outcome, so this does **not** do what it looks like:
 
 ```yml
-# WRONG — the action fails on the 403 before the assert runs
+# WRONG: the action fails on the 403 before the assert runs
 http: {url: https://api.example.com/thing}
 assert:
   tests:
@@ -75,18 +75,18 @@ assert:
 ```
 
 ```yml
-# RIGHT — say what you expect
+# RIGHT: say what you expect
 http: {url: https://api.example.com/thing, expect_status: 403}
 ```
 
 One rule, in one place: read an action and you can see what counts as failure without
 tracing which assertions happen to mention `status`. The engine says so when you get it
-wrong — the failure message names the `expect_status` line to add.
+wrong: the failure message names the `expect_status` line to add.
 
 ### One declaration for a whole interface
 
-An interface whose actions share an expectation — a test runner hitting routes that answer
-403 and 500 on purpose, a health-check fan-out that records whatever comes back — declares
+An interface whose actions share an expectation (a test runner hitting routes that answer
+403 and 500 on purpose, a health-check fan-out that records whatever comes back) declares
 it once. An action that sets its own always wins.
 
 ```yml
@@ -136,7 +136,7 @@ http:
   idempotency: {}                       # engine generates the key
 ```
 
-Every attempt of one action execution sends the **same** key — that is the whole point, and
+Every attempt of one action execution sends the **same** key: that is the whole point, and
 it is the part a config cannot express itself: `a|uuid|` is re-evaluated per attempt, so
 each retry would carry a fresh key and be processed as a new request.
 

@@ -109,7 +109,7 @@ function ModuleChip({ label, handle, moduleType, spec }) {
       {body ? (
         <pre style={{ margin: 0, fontSize: 10.5, lineHeight: 1.45, color: "#c9cbcf", maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "var(--ifm-font-family-monospace, monospace)" }}>{body}</pre>
       ) : (
-        <span style={{ fontSize: 11, color: "#8b8f96" }}>a|module::{handle}| — definition not available in this view.</span>
+        <span style={{ fontSize: 11, color: "#8b8f96" }}>a|module::{handle}|: definition not available in this view.</span>
       )}
     </div>,
     document.body
@@ -157,7 +157,7 @@ export function InterfaceNode({ data }) {
       {subtitle ? (
         <div style={{ padding: "7px 14px", fontSize: 11.5, color: "#9ca3af", fontFamily: "var(--ifm-font-family-monospace)" }}>{subtitle}</div>
       ) : null}
-      {/* An interface can be an HTTP route AND an MCP tool / MQTT topic at once — show
+      {/* An interface can be an HTTP route AND an MCP tool / MQTT topic at once: show
           the extra surfaces rather than letting one replace the method. */}
       {extras.length > 0 && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "0 14px 9px" }}>
@@ -189,7 +189,7 @@ export function ActionNode({ data }) {
   let info = isModule
     ? { type: data?.moduleType ? `Module · ${data.moduleType}` : "Module", Icon: IconStack2, color: "#7c3aed" }
     : actionTypeInfo(a);
-  // Match the app's databaseActionNode — show the resolved driver (e.g. PostgreSQL) with
+  // Match the app's databaseActionNode: show the resolved driver (e.g. PostgreSQL) with
   // its brand colour instead of a generic cyan "Database".
   if (!isModule && (a.database || a.query || a.document_operation)) {
     const drv = String(data?.connDriver || (a.database && typeof a.database === "object" ? a.database.driver : "") || "").toLowerCase();
@@ -225,7 +225,7 @@ export function ActionNode({ data }) {
         <div style={{ padding: "8px 14px", fontSize: 11.5, color: "#9ca3af", lineHeight: 1.45, textAlign: "left" }}>
           {moduleHandle
             ? <div style={{ fontFamily: "var(--ifm-font-family-monospace)", color: "#c9cbcf" }}>a|module::{moduleHandle}|</div>
-            : <div>{desc ? String(desc).slice(0, 60) : "Reusable module — referenced by handle across configs."}</div>}
+            : <div>{desc ? String(desc).slice(0, 60) : "Reusable module, referenced by handle across configs."}</div>}
         </div>
       ) : (input || desc) ? (
         <div style={{ padding: "8px 14px", fontSize: 11.5, color: "#9ca3af", lineHeight: 1.45, textAlign: "left" }}>
@@ -233,7 +233,7 @@ export function ActionNode({ data }) {
           {desc ? <div style={{ marginTop: input ? 2 : 0 }}>{String(desc).slice(0, 60)}</div> : null}
         </div>
       ) : null}
-      {/* footer — hidden only for a collapsed inline module ref (no content) */}
+      {/* footer, hidden only for a collapsed inline module ref (no content) */}
       {!(isModule && data?.moduleHandle) && (
       <div style={{ display: "flex", gap: 6, padding: "8px 14px 10px" }}>
         <Chip active={assertions > 0} color="#f59e0b" Icon={IconTestPipe}>

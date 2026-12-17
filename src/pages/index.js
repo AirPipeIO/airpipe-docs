@@ -7,7 +7,7 @@ import styles from "./index.module.css";
 import Dots from "./dots";
 
 // Build cards point at real docs pack pages (sitemap-verified slugs).
-// Do not rewrite to /marketplace?pack= — that SPA query is softer for SEO
+// Do not rewrite to /marketplace?pack=: that SPA query is softer for SEO
 // and skips onBrokenLinks for the underlying pack docs.
 const BUILD = [
   {
@@ -61,10 +61,10 @@ function HomepageHeader() {
         </Heading>
         <p className={styles.heroSubtitle}>
           For apps and agents. Build from a prompt, a marketplace pack, or
-          hand-written YAML — managed cloud or a single self-hosted binary.
+          hand-written YAML, on managed cloud or a single self-hosted binary.
         </p>
         <p className={styles.heroProof}>
-          OpenAPI, Prometheus, and OpenTelemetry built in — fits the stack you
+          OpenAPI, Prometheus, and OpenTelemetry built in, for the stack you
           already trust.
         </p>
         <div className={styles.buttons}>
@@ -151,7 +151,7 @@ function ClosingCTA() {
             className="button button--secondary button--lg"
             to="https://app.airpipe.io/register"
           >
-            Start building — free
+            Start building free
           </Link>
         </div>
       </div>
@@ -162,8 +162,8 @@ function ClosingCTA() {
 export default function Home() {
   return (
     <Layout
-      title="Air Pipe — Ship APIs, workflows, and MCP tools from one config"
-      description="Ship APIs, workflows, and MCP tools from one config — a prompt, a marketplace pack, or hand-written YAML. OpenAPI, Prometheus metrics, and OpenTelemetry built in. Managed cloud or self-hosted."
+      title="Air Pipe: Ship APIs, workflows, and MCP tools from one config"
+      description="Ship APIs, workflows, and MCP tools from one config: a prompt, a marketplace pack, or hand-written YAML. OpenAPI, Prometheus metrics, and OpenTelemetry built in. Managed cloud or self-hosted."
     >
       <HomepageHeader />
       <main>

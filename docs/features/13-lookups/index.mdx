@@ -209,8 +209,8 @@ interfaces:
 
 By default a lookup answers with every item's result and fails only when **all** of them
 failed, so an import that wrote 98 rows of 100 answers `200`. Set `on_item_error: fail` to fail
-the step when any item fails. Its status is the first failed item's — a `409` for a duplicate
-row, `503` for a database that could not be reached or an item that timed out — its
+the step when any item fails. Its status is the first failed item's (a `409` for a duplicate
+row, `503` for a database that could not be reached or an item that timed out), its
 `error` counts the failures and quotes the first, and its data is still the full result. Items
 that already ran are not undone.
 

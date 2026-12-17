@@ -3,7 +3,7 @@ sidebar_position: 14
 slug: /configuration/discovery
 displayed_sidebar: featuresSidebar
 title: Container & service discovery
-description: Discover the live members of a service — Kubernetes pods, Docker containers, DNS addresses — and act on every one of them, with label-based targeting and one item shape across every backend.
+description: Discover the live members of a service (Kubernetes pods, Docker containers, DNS addresses) and act on every one of them, with label-based targeting and one item shape across every backend.
 keywords:
   - container discovery
   - service discovery
@@ -37,7 +37,7 @@ actions:
           url: a|body::url|/livez
 ```
 
-Four backends — Kubernetes, DNS, Docker and a static list — all returning the
+Four backends (Kubernetes, DNS, Docker and a static list), all returning the
 **same item shape**, so a config moves between orchestrators by changing only the
 backend block.
 
@@ -74,10 +74,10 @@ matching everything.
 
 | Backend | Targeting | What it costs |
 |---|---|---|
-| [`dns`](#dns) | none — addresses only | **nothing**: no API access, no credentials, no RBAC, nothing mounted |
+| [`dns`](#dns) | none, addresses only | **nothing**: no API access, no credentials, no RBAC, nothing mounted |
 | [`kubernetes`](#kubernetes) | label + field selectors, readiness, node, image, labels | a ServiceAccount with `list` on pods |
 | [`docker`](#docker) | container labels, image | access to the Docker socket (unix only) |
-| [`static`](#static) | — | nothing; an explicit list |
+| [`static`](#static) | none | nothing; an explicit list |
 
 **Reach for `dns` first.** It finds the same pods as the Kubernetes backend and
 needs no privilege whatsoever. Move up to the Kubernetes backend when you
@@ -96,7 +96,7 @@ Resolve a name to every address behind it.
     port: 8080
 ```
 
-The portable option — it works anywhere there is DNS:
+The portable option. It works anywhere there is DNS:
 
 - **Kubernetes**: point it at a **headless** Service (`clusterIP: None`), whose
   DNS returns one A record per ready pod.
@@ -121,8 +121,8 @@ Query the Kubernetes API for pods.
       ready_only: true            # default
 ```
 
-`label_selector` and `field_selector` use standard Kubernetes syntax — the same
-as `kubectl -l` — and are evaluated by the API server.
+`label_selector` and `field_selector` use standard Kubernetes syntax (the same
+as `kubectl -l`) and are evaluated by the API server.
 
 `port_name` is preferable to a hard-coded number: the name survives a port
 change. `ready_only` defaults to true, because an unready pod has explicitly said
@@ -153,7 +153,7 @@ subjects:
     name: airpipe
 ```
 
-`list` on pods and nothing else — no `watch`, no `get`, nothing on secrets or
+`list` on pods and nothing else: no `watch`, no `get`, nothing on secrets or
 configmaps. This is a namespace-scoped Role, so discovering **another** namespace
 means creating a RoleBinding in that namespace, which keeps every grant visible
 where it applies.
@@ -169,7 +169,7 @@ See [Kubernetes](/docs/install/kubernetes) for the full deployment.
 
 ### docker
 
-Query the Docker Engine API for containers — for hosts that are not Kubernetes:
+Query the Docker Engine API for containers, for hosts that are not Kubernetes:
 plain Docker, Compose, Swarm.
 
 ```yaml
@@ -196,7 +196,7 @@ the host's `docker` group. Without that group every call fails with
 
 :::caution The Docker socket is host-root-equivalent
 This backend needs `/var/run/docker.sock`. Anything that can reach that socket
-can start a privileged container mounting the host filesystem — it is effectively
+can start a privileged container mounting the host filesystem: it is effectively
 root on that machine. Mount it read-only, only where this backend is genuinely
 needed, and prefer `dns`, which discovers the same Compose containers with no
 socket at all.
@@ -208,7 +208,7 @@ that rather than silently failing.
 ### static
 
 An explicit list. Not discovery, but the escape hatch for environments with none
-of the above — and the same item shape, so a config can start static and move to
+of the above, and the same item shape, so a config can start static and move to
 real discovery without touching the actions that consume it.
 
 ```yaml
@@ -219,7 +219,7 @@ real discovery without touching the actions that consume it.
 ```
 
 `static` takes either shape: a sequence with one entry per member, or a single
-comma-separated string — which is how a member list is usually configured, since
+comma-separated string, which is how a member list is usually configured, since
 it lets the whole list live in **one** variable:
 
 ```yaml
@@ -262,7 +262,7 @@ and `namespace`:
 ```
 
 **Exclusion beats inclusion.** When the two disagree, "do not touch this one" is
-the safe reading of intent — so a member matching both is dropped.
+the safe reading of intent, so a member matching both is dropped.
 
 A pattern against a field the backend does not populate matches nothing, so an
 `image` filter on the DNS backend excludes everything rather than passing
@@ -272,25 +272,25 @@ everything.
 
 | Option | Default | Notes |
 |---|---|---|
-| `port` | — | Port for members whose backend supplies none. Without it they have no `port` and no `url`. Takes a number or a variable (`a\|ap_var::SERVICE_PORT->default(4111)\|`), resolved after interpolation — **1.40.4+**; earlier releases refused to start. For a per-member port, write it into the address instead (`host:port`). |
+| `port` | none | Port for members whose backend supplies none. Without it they have no `port` and no `url`. Takes a number or a variable (`a\|ap_var::SERVICE_PORT->default(4111)\|`), resolved after interpolation. Needs **1.40.4+**; earlier releases refused to start. For a per-member port, write it into the address instead (`host:port`). |
 | `scheme` | `http` | Used to build each member's `url`. |
 | `cache_ttl_secs` | `10` | How long to reuse a result before querying again. `0` disables caching. |
 | `fail_when_empty` | `false` | Whether an empty result fails the action. |
 
 :::warning Leave the cache on
 `cache_ttl_secs` defaults to 10 for a reason. A discovery action on a
-request-path interface would otherwise issue an API call **per request** — a busy
+request-path interface would otherwise issue an API call **per request**: a busy
 route turns into a denial-of-service against your own API server. The cache is
 keyed by the fully-resolved query, so different selectors never share an entry.
 :::
 
 `fail_when_empty` defaults to false because a service legitimately scaled to zero
-is not an error — an empty result is an empty loop. Set it true where "no
+is not an error: an empty result is an empty loop. Set it true where "no
 members" means something is broken.
 
 ## Worked example: health-check every replica
 
-Discover the peers, call each one, and report which answered — with
+Discover the peers, call each one, and report which answered, with
 `lookup_partition` so an unreachable member is visible rather than silently
 dropped:
 
@@ -331,11 +331,11 @@ interfaces:
 ```
 
 The same config works against Docker Compose by changing `name: airpipe-mesh` to
-the scaled service name — nothing else moves.
+the scaled service name; nothing else moves.
 
 ## See also
 
-- [Lookups / loops](/docs/configuration/interfaces/actions/lookups) — how the
+- [Lookups / loops](/docs/configuration/interfaces/actions/lookups): how the
   fan-out works
-- [Kubernetes](/docs/install/kubernetes) — deploying across multiple nodes
-- [Container](/docs/install/container) — the official image
+- [Kubernetes](/docs/install/kubernetes): deploying across multiple nodes
+- [Container](/docs/install/container): the official image

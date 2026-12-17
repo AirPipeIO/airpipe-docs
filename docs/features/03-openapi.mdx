@@ -7,12 +7,12 @@ displayed_sidebar: featuresSidebar
 # Auto-generated API docs (OpenAPI)
 
 Air Pipe generates an **OpenAPI 3.0.3** spec and a **Swagger UI** for your HTTP
-interfaces automatically — no annotations, no separate spec file. Turn it on
+interfaces automatically, with no annotations and no separate spec file. Turn it on
 with one flag.
 
 ## Enable it
 
-Set `docs: true` at the config root. It is **opt-in** — if you omit `docs`, the
+Set `docs: true` at the config root. It is **opt-in**: if you omit `docs`, the
 config is not included in the generated documentation.
 
 ```yaml
@@ -38,7 +38,7 @@ API docs.
 
 ## What feeds the spec
 
-The spec is derived from your config — the more you describe an interface, the
+The spec is derived from your config: the more you describe an interface, the
 richer the docs:
 
 | Config field | Becomes |
@@ -50,7 +50,7 @@ richer the docs:
 | `assert` tests on `a|body|` / `a|params|` | Request schema + parameters |
 
 Because parameters and the request schema come from your **assertions**, writing
-good `assert` tests gives you an accurate API schema for free — the same
+good `assert` tests gives you an accurate API schema for free, through the same
 mechanism that powers [MCP tool input schemas](/docs/configuration/mcp-tools).
 
 ```yaml

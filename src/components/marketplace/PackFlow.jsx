@@ -8,7 +8,7 @@ import convertConfigToReactFlow, {
 import { nodeTypes, edgeTypes } from "./FlowNodes";
 
 // Renders an Air Pipe config YAML as a ReactFlow workflow diagram.
-// Import ONLY from inside <BrowserOnly> — @xyflow/react needs the DOM.
+// Import ONLY from inside <BrowserOnly>: @xyflow/react needs the DOM.
 //   thumbnail=true  -> static, non-interactive preview (for the slider)
 //   thumbnail=false -> interactive (lightbox): pan/zoom + controls
 export default function PackFlow({ yaml: yamlText, height = 460, thumbnail = false, modules, moduleType }) {
@@ -16,7 +16,7 @@ export default function PackFlow({ yaml: yamlText, height = 460, thumbnail = fal
     try {
       const config = loadYaml(yamlText) || {};
       // A module file's content is the BARE spec (type passed in via moduleType), or the
-      // wrapped { type, spec } form — either way render it as a standalone module node.
+      // wrapped { type, spec } form; either way render it as a standalone module node.
       const isModuleFile = !!moduleType || !!(config.type && config.spec);
       if (
         !isModuleFile &&
@@ -28,7 +28,7 @@ export default function PackFlow({ yaml: yamlText, height = 460, thumbnail = fal
         ? convertModuleToReactFlow(moduleType, config, 1200, 800) || {}
         : convertConfigToReactFlow(config, 1200, 800, { modules }) || {};
       // Strip the converter's inline node.style (a white background + padding it
-      // sets for the app's built-in nodes) — our custom nodes carry their own look.
+      // sets for the app's built-in nodes): our custom nodes carry their own look.
       const nodes = (flow.nodes || []).map(({ style, ...n }) => n);
       return { nodes, edges: flow.edges || [], error: null };
     } catch (e) {

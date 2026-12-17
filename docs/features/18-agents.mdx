@@ -35,7 +35,7 @@ Which is, in practice, all of them. `url` is yours to point:
 | Anthropic | `https://api.anthropic.com/v1/chat/completions` |
 | OpenRouter, Groq, DeepSeek, Mistral, Azure, Ollama | their own compatible endpoint |
 
-Anything else that serves chat-completions works too — a gateway, or a model you host yourself.
+Anything else that serves chat-completions works too: a gateway, or a model you host yourself.
 
 :::note
 Anthropic keys that are identity-linked need a workspace header, which goes in `headers:` like
@@ -69,7 +69,7 @@ A model asked for JSON in a prompt will *usually* return JSON. `schema:` removes
   params: [a|Extract::content.sku|, a|Extract::content.qty|]
 ```
 
-The schema is sent to the provider, which **enforces** it — the model cannot return a different
+The schema is sent to the provider, which **enforces** it: the model cannot return a different
 shape, so there is nothing to validate afterwards and nothing to retry. `content` then holds the
 parsed object rather than a string, so no intermediate action is needed to unpack it.
 
@@ -87,7 +87,7 @@ Earlier engines ignore `schema:`.
 ### `system:` still works
 
 `schema:` is optional and additive. Describe the shape in `system:` if you prefer, use both
-together — `system:` for role and instruction, `schema:` for shape — or use neither. Without
+together (`system:` for role and instruction, `schema:` for shape), or use neither. Without
 `schema:`, `content` is a string exactly as before and no config has to change.
 
 ## Memory
@@ -100,7 +100,7 @@ An agent forgets between requests unless told otherwise:
       window: 20
 ```
 
-`key` scopes the conversation — one per user, per session, per ticket — and `window` bounds how
+`key` scopes the conversation (one per user, per session, per ticket), and `window` bounds how
 many turns are replayed.
 
 ## Tools from an MCP server
@@ -117,6 +117,6 @@ something else stopped it. Reaching the budget is reported, never silent.
 
 ## See also
 
-- [Inputs and `http:`](/docs/features/inputs) — where tool input schemas come from.
-- [Connecting to any API](/docs/features/connectors) — reaching a provider that has no connector.
-- [MCP tools](/docs/configuration/mcp-tools) — publishing your own interfaces as tools.
+- [Inputs and `http:`](/docs/features/inputs): where tool input schemas come from.
+- [Connecting to any API](/docs/features/connectors): reaching a provider that has no connector.
+- [MCP tools](/docs/configuration/mcp-tools): publishing your own interfaces as tools.

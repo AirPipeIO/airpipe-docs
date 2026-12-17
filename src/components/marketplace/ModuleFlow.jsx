@@ -5,15 +5,15 @@ import { load as loadYaml } from "js-yaml";
 import { convertModuleToReactFlow } from "./convert-with-dagre";
 import { nodeTypes } from "./FlowNodes";
 
-// Renders a STANDALONE Air Pipe module spec — a bare typed spec (Database / Assert /
-// Action / NetworkPolicy / Schedule), NOT a full config — as a single module node.
-// Import ONLY from inside <BrowserOnly> — @xyflow/react needs the DOM.
+// Renders a STANDALONE Air Pipe module spec, a bare typed spec (Database / Assert /
+// Action / NetworkPolicy / Schedule), NOT a full config, as a single module node.
+// Import ONLY from inside <BrowserOnly>: @xyflow/react needs the DOM.
 export default function ModuleFlow({ type, yaml: yamlText, height = 220 }) {
   const { nodes, edges, error } = useMemo(() => {
     try {
       const spec = loadYaml(yamlText) || {};
       const flow = convertModuleToReactFlow(type, spec, 900, 600) || {};
-      // Strip the converter's inline node.style — our custom nodes carry their own look.
+      // Strip the converter's inline node.style: our custom nodes carry their own look.
       const nodes = (flow.nodes || []).map(({ style, ...n }) => n);
       return { nodes, edges: flow.edges || [], error: null };
     } catch (e) {

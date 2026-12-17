@@ -1,5 +1,5 @@
-An **interface** is an endpoint. Add any number of them to a config under
-`interfaces:` — each key is the interface name (and default route). When an
+An **interface** is an endpoint. Add any number of them to a config: each key
+under `interfaces:` is the interface name (and default route). When an
 interface is triggered it runs its ordered list of [actions](./03-actions.md).
 
 ```yml
@@ -31,8 +31,8 @@ stream (`stream: true` on its `http:`) and give it a channel; subscribers receiv
 pieces live while the action is still running.
 
 `respond: early` returns `{ accepted, request_id }` with a `202` straight away and
-finishes the run in the background. Use it when the work outlives what a caller — or a
-proxy in front of you — is willing to wait for.
+finishes the run in the background. Use it when the work outlives what a caller (or a
+proxy in front of you) is willing to wait for.
 
 ```yml
 interfaces:
@@ -58,7 +58,7 @@ Together these are how a chat UI is built on Air Pipe: the browser posts, gets i
 
 Two things to know before using `respond: early`. The status code is committed before
 the work runs, so `http_code_on_error` and any assert after that point can no longer
-change what the caller sees — a later failure has to reach them another way, which is
+change what the caller sees: a later failure has to reach them another way, which is
 what the channel is for. And detached runs are capped per organisation: over the limit
 the request is refused with `429` rather than queued.
 

@@ -1,4 +1,4 @@
-/* MDX <Cards> grid — mirrors app-airpipe-react CardGradient.
+/* MDX <Cards> grid, mirrors app-airpipe-react CardGradient.
    All rules are scoped under `.card-demo` (the Cards component's wrapper) so
    the gradient spine does NOT leak onto Docusaurus's own `.card` DocCards
    (category index / generated-index pages). */

@@ -1,5 +1,5 @@
-Actions are the steps an interface runs when called. Each action does one thing —
-fetch data or transform it — and actions can be ordered, retried, and run
+Actions are the steps an interface runs when called. Each action does one thing
+(fetch data or transform it), and actions can be ordered, retried, and run
 conditionally on each other's results.
 
 An action's data comes from an `input:` selector (request data or a previous
@@ -22,7 +22,7 @@ actions:
       body: { email: a|FetchUser::email| }
 ```
 
-Reference a previous action's output with `a|ActionName::field|` — see
+Reference a previous action's output with `a|ActionName::field|`; see
 [Interpolation](/docs/configuration/interpolation). All action fields follow.
 
 ## What `retry` repeats
@@ -43,13 +43,13 @@ and at scale it turns a partner's bad day into a retry storm.
 ```
 
 The default set is the intersection of what Polly, the AWS and Azure SDKs and urllib3 all
-treat as transient. It deliberately excludes `501` and `505`, which are permanent — proxies
+treat as transient. It deliberately excludes `501` and `505`, which are permanent. Proxies
 blanket all of `5xx` because they cannot know better, but `on: [5xx]` is available if you
 want that.
 
 | Field | Effect |
 |---|---|
-| `on` | replace the default set — codes (`429`), classes (`5xx`), `timeout`, `connect`, `any` |
+| `on` | replace the default set: codes (`429`), classes (`5xx`), `timeout`, `connect`, `any` |
 | `except` | subtract from whatever `on` resolves to, including the default |
 | `respect_retry_after` | honour a `Retry-After` response header over the computed backoff (default `true`, still bounded by `max_delay`) |
 | `jitter` | `full` (default) or `none` |
@@ -61,17 +61,17 @@ to.
 
 Two narrowings worth knowing:
 
-- `retry.on: [connect]` retries **only** failures that provably never reached the server —
+- `retry.on: [connect]` retries **only** failures that provably never reached the server,
   the strictest safe setting for a non-idempotent endpoint whose provider has no
   idempotency-key support. A timeout after the request was sent leaves the outcome unknown.
 - Classification applies only when an unexpected status is why the action failed. An action
-  that returned a fine status and failed its `assert` — polling until a record appears — is
+  that returned a fine status and failed its `assert` (polling until a record appears) is
   retried as it always was.
 
 ### Retrying anything that is not an HTTP call
 
 A database, command, email or state action has no status code to classify, so by default
-**every** failure of one is retryable — a query error, a failed `assert`, a non-zero
+**every** failure of one is retryable: a query error, a failed `assert`, a non-zero
 `expect_exit`. That is what makes the common shapes work:
 
 ```yml
@@ -89,8 +89,8 @@ A database, command, email or state action has no status code to classify, so by
 
 Two things follow from that:
 
-- On a **database** action, `on` / `except` take `unavailable` — the database could not be
-  reached: refused, timed out, restarting or failing over — and `any`. `on: [unavailable]`
+- On a **database** action, `on` / `except` take `unavailable` (the database could not be
+  reached: refused, timed out, restarting or failing over) and `any`. `on: [unavailable]`
   rides out a restart or failover, and still fails at once on a broken query or a failed
   check (see [When the step itself fails](./12-asserts.md#when-the-step-itself-fails)):
 
@@ -121,7 +121,7 @@ Two things follow from that:
 - On any other non-http action, `on` / `except` match nothing and the filter is inert. The
   config-load lint warns if you set one there (and on a database action, about any entry other
   than `unavailable` or `any`). To narrow *what counts as a failure* on these actions, use
-  `assert` (or `expect_exit` for a command) — that is the knob with meaning here.
+  `assert` (or `expect_exit` for a command): that is the knob with meaning here.
 - `delay` is an upper bound, not a fixed wait, because jitter applies to every action type:
   `delay: 500` sleeps somewhere in `[0, 500)`. Set `jitter: none` if you need the exact
   curve (a test asserting on elapsed time, say).

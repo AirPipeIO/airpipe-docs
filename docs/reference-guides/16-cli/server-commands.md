@@ -213,11 +213,11 @@ A second signal stops the engine at once (exit code 1). *(Added in engine 3.31.0
 
 ### Prometheus metrics bind
 
-The Prometheus `/metrics` endpoint is served on its **own** listener — separate from the API bind above — so it is not exposed alongside your public API. `--metrics-address` (env `AIRPIPE__METRICS_BIND`) controls it, default **`127.0.0.1:9090`** (loopback):
+The Prometheus `/metrics` endpoint is served on its **own** listener, separate from the API bind above, so it is not exposed alongside your public API. `--metrics-address` (env `AIRPIPE__METRICS_BIND`) controls it, default **`127.0.0.1:9090`** (loopback):
 
-- `--metrics-address 127.0.0.1:9090` — loopback (default); scrape locally or via a sidecar.
-- `--metrics-address 0.0.0.0:9090` — all interfaces; **firewall the port** (metrics are unauthenticated by Prometheus convention).
-- `--metrics-address off` — disable the endpoint entirely (also drops the per-request instrumentation overhead).
+- `--metrics-address 127.0.0.1:9090`: loopback (default); scrape locally or via a sidecar.
+- `--metrics-address 0.0.0.0:9090`: all interfaces; **firewall the port** (metrics are unauthenticated by Prometheus convention).
+- `--metrics-address off`: disable the endpoint entirely (also drops the per-request instrumentation overhead).
 
 Scrape it at `http://<metrics-bind>/metrics` (default `http://127.0.0.1:9090/metrics`). Available in self-hosted modes only. *(Added in engine 1.7.2; earlier versions served `/metrics` on the API port.)*
 

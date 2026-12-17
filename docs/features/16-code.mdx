@@ -21,7 +21,7 @@ The `code:` action runs JavaScript over an action's input.
 ```
 
 Whatever you `return` becomes the action's data, readable by later actions the same way any
-other action's is — `a|Normalise::0->json->total|`.
+other action's is: `a|Normalise::0->json->total|`.
 
 ## What the script can see
 
@@ -30,7 +30,7 @@ other action's is — `a|Normalise::0->json->total|`.
 | `items` | the input, always an array of `{ json, binary }` |
 | `item`, `$json` | the current item, in `each_item` mode |
 | `$input` | `.all()`, `.first()`, `.last()`, `.item` |
-| `$('ActionName')` | any earlier action's result, by name — the same name `a|ActionName|` uses |
+| `$('ActionName')` | any earlier action's result, by name (the same name `a|ActionName|` uses) |
 | `$now`, `$today` | the current time, as a `DateTime` |
 | `$workflow`, `$execution`, `$node` | names and ids, for logging |
 
@@ -40,7 +40,7 @@ action produced.
 The environment is an ordinary modern one: `Buffer`, `setTimeout` and friends, `btoa`/`atob`,
 `TextEncoder`/`TextDecoder`, `FormData`, `console`, `Intl`, `URL`, `URLSearchParams`,
 `AbortController`, the web stream primitives, and Luxon's `DateTime` / `Duration` / `Interval`.
-The language is current — optional chaining, `Array.at`, `findLast`, `Object.groupBy`,
+The language is current: optional chaining, `Array.at`, `findLast`, `Object.groupBy`,
 async/await, generators, BigInt.
 
 ## What it deliberately cannot do
@@ -49,20 +49,20 @@ There is no filesystem, no socket and no outbound network. That is the design, n
 the script is a pure function of its input.
 
 Reaching outward is the [`http:` action](/docs/features/inputs) or an interface called as a
-tool, both of which already carry retries, timeouts, metering and your credentials — none of
+tool, both of which already carry retries, timeouts, metering and your credentials, none of
 which a script should be re-implementing, and none of which it can be trusted to.
 
-Scripts *can* use npm packages, but only ones you declare — see [Modules](#modules) below.
+Scripts *can* use npm packages, but only ones you declare; see [Modules](#modules) below.
 
 **Request data never reaches the script's text.** Splicing it into a program is code injection,
-for the same reason database parameters are bound rather than concatenated — so a request-scoped
+for the same reason database parameters are bound rather than concatenated. So a request-scoped
 marker inside `source` is left alone, and the data arrives through `items` and the bindings
 instead. Config-level values, which are fixed at deploy time and are not attacker-controlled, do
 substitute:
 
 | marker inside `source` | |
 |---|---|
-| `a|var::my_setting|`, `a|ap_var::NAME|`, `a|env::NAME|` | **substituted** — config-level values |
+| `a|var::my_setting|`, `a|ap_var::NAME|`, `a|env::NAME|` | **substituted**, config-level values |
 | `a|body::field|`, `a|params::x|`, `a|headers::x|` | left as literal text |
 | `a|SomeAction::field|` | left as literal text |
 | `a|uuid|`, `a|timestamp:…|` | left as literal text |
@@ -71,7 +71,7 @@ substitute:
 managed mode, so a script relying on it works on your machine and silently does not in
 production. Use `ap_var::` for a value that has to work in both.
 
-Getting this wrong is quiet rather than loud — the marker simply stays in the string, so
+Getting this wrong is quiet rather than loud: the marker simply stays in the string, so
 `Number("a|SomeAction::status|")` is `NaN` and the script computes something plausible and
 wrong. Since **3.7.0** `config validate` and engine startup warn when a script contains a
 marker that will never be substituted, naming the action and the marker.
@@ -92,13 +92,13 @@ script. Resolve the value in a config field and read it with a binding:
 
 ### Reading another action
 
-`$('Name')` reads an earlier action's result — but it is a dependency the config does not see,
+`$('Name')` reads an earlier action's result, but it is a dependency the config does not see,
 because it lives in the script rather than in a marker. Declare it, or the two actions run
 concurrently and the script reads nothing:
 
 ```yaml
 - name: Summarise
-  depends_on: [FetchOrders]      # required — $() alone does not order anything
+  depends_on: [FetchOrders]      # required: $() alone does not order anything
   code: |
     return { n: $('FetchOrders').first().json.length };
 ```
@@ -124,12 +124,12 @@ The config linter warns about an undeclared binding at load.
 
 | option | default | |
 |---|---|---|
-| `source` | — | required. Wrapped in an async function, so top-level `await` works |
+| `source` | none | required. Wrapped in an async function, so top-level `await` works |
 | `mode` | `all_items` | `all_items`: one run, `items` is the array. `each_item`: one run per item, results collected into an array |
 | `timeout_ms` | 5000 | wall clock for the script itself |
 | `memory_bytes` | 32 MiB | heap ceiling for one execution |
 | `language` | `js` | only `js` today |
-| `dependencies` | none | npm packages the script may import, as name to version range — see [Modules](#modules) |
+| `dependencies` | none | npm packages the script may import, as name to version range; see [Modules](#modules) |
 
 Use the standard `input:` field to choose what becomes `items` (`input` inside `code:` does
 the same; set one or the other). With neither, it is the data of the action declared just
@@ -161,7 +161,7 @@ A script can `require` an npm package, provided the config declares it:
       return items.map(i => ({ json: { when: format(new Date(i.json.ts), "yyyy-MM-dd") } }));
 ```
 
-Declaring is not decoration — it is the boundary. A script can only reach what is in its own
+What you declare is the boundary. A script can only reach what is in its own
 `dependencies` block, and a `require` of anything else fails:
 
 ```
@@ -177,12 +177,12 @@ Two runtimes, and **the script chooses, not the configuration**:
 
 | the script | runs in | needs |
 |---|---|---|
-| imports nothing | the embedded interpreter | nothing — always available |
+| imports nothing | the embedded interpreter | nothing, always available |
 | imports anything | the JavaScript runtime worker | the worker installed on the host |
 
 So the same script always runs in exactly one place, on every instance and in every mode. The
 split exists because the worker carries a full JavaScript engine and is around 100 MB, while the
-scripts that need it are a small minority — bundling it would cost every user for a feature few
+scripts that need it are a small minority: bundling it would cost every user for a feature few
 use.
 
 If a script imports something and no worker is installed, the action **fails**:
@@ -195,12 +195,12 @@ without it.
 ```
 
 It never quietly runs the script without the module. A script that asked for `date-fns` and did
-not get it would fail somewhere further in with a confusing error — or worse, appear to succeed
+not get it would fail somewhere further in with a confusing error, or worse, appear to succeed
 having done less than it said.
 
 ### Installing the runtime
 
-Self-hosted, one command per host — see
+Self-hosted, one command per host; see
 [Script runtimes](/docs/configuration/airpipe-runtime) for the full command:
 
 ```bash
@@ -224,8 +224,8 @@ run normally.
 
 Both bounds are enforced by the engine, not requested politely.
 
-`timeout_ms` is applied by an interrupt inside the interpreter, so a script that never yields —
-`while (true) {}` — is genuinely stopped, rather than left running while something else gives up
+`timeout_ms` is applied by an interrupt inside the interpreter, so a script that never yields
+(`while (true) {}`) is genuinely stopped, rather than left running while something else gives up
 waiting. The clock starts once the environment is ready, so the budget is your script's time and
 not ours.
 
@@ -237,7 +237,7 @@ settle (`await new Promise(() => {})`), did not finish, so it fails the action. 
 it does not touch the process.
 
 Both are capped by your organisation's entitlement, so asking for more than your plan allows
-gets you the ceiling rather than an error — the same config runs everywhere and is simply
+gets you the ceiling rather than an error: the same config runs everywhere and is simply
 bounded differently. `max_script_ms` and `max_script_memory_bytes` scale with your plan; a
 self-hosted engine reads its own, generous, defaults because it is your CPU.
 
@@ -252,8 +252,8 @@ A throw fails that action with the script's own message, so you can tell your bu
 the vendor id was missing
 ```
 
-Type errors use the wording every JS developer already knows — `Cannot read properties of
-undefined (reading 'x')` — because that is what Chrome, Node, Deno and Bun all say, and real
+Type errors use the wording every JS developer already knows (`Cannot read properties of
+undefined (reading 'x')`) because that is what Chrome, Node, Deno and Bun all say, and real
 code branches on `e.message`.
 
 Hitting a limit says which one:
@@ -265,6 +265,6 @@ the script used more than its 32 MiB of memory
 
 ## See also
 
-- [Transforms](/docs/features/transforms) — the declarative option, and usually the better one.
-- [Inputs](/docs/features/inputs) — how `input:` and markers choose an action's data.
-- [Vector search](/docs/features/vector-search) — another thing that needed no new action type.
+- [Transforms](/docs/features/transforms): the declarative option, and usually the better one.
+- [Inputs](/docs/features/inputs): how `input:` and markers choose an action's data.
+- [Vector search](/docs/features/vector-search): another thing that needed no new action type.

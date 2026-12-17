@@ -19,16 +19,16 @@ there the `<env>` segment does not split channels.
 name: RealtimeApp
 interfaces:
   live:
-    ws: "on"                                  # realtime — no `output` needed
+    ws: "on"                                  # realtime, no `output` needed
     subscribe_authorizer: authorize-channel   # optional per-channel ACL (see Auth)
-    # output: http                            # optional — also expose over HTTP (dual interface)
+    # output: http                            # optional: also expose over HTTP (dual interface)
     actions:
       - name: Ping
         input: a|body|
 ```
 
 Each **non-control** frame runs the interface (request/response) and the reply comes back on the socket.
-`ws: "on"` is all that's required — see [Dual interface](/docs/features/realtime#dual-interface) for
+`ws: "on"` is all that's required; see [Dual interface](/docs/features/realtime#dual-interface) for
 adding `output: http` to serve the same interface over HTTP too.
 
 ## Control frames (client → server)
@@ -48,12 +48,12 @@ adding `output: http` to serve the same interface over HTTP too.
 `{"ap_error":"…"}`; a refused subscribe also lists each channel's reason under `reasons`. See
 [When a limit is reached](/docs/features/realtime/limits#refusals) for every refusal and what it means.
 
-> `delivered` is a channel count, not a live subscriber count — the router forwards asynchronously (the
+> `delivered` is a channel count, not a live subscriber count: the router forwards asynchronously (the
 > same model realtime specialists use).
 
 ## Publishing from a pipeline
 
-Any interface (HTTP, MQTT, scheduled) can push to channels with a `ws_publish` action — e.g. a
+Any interface (HTTP, MQTT, scheduled) can push to channels with a `ws_publish` action, e.g. a
 database insert that also fans the new row out to subscribers:
 
 ```yml
@@ -66,7 +66,7 @@ database insert that also fans the new row out to subscribers:
 
 ## Presence {#presence}
 
-Presence tracks who is on a channel and emits enter/leave events — the Ably/Pusher parity feature,
+Presence tracks who is on a channel and emits enter/leave events. It matches what Ably and Pusher offer,
 bundled and queryable in your pipeline.
 
 ```js
@@ -89,7 +89,7 @@ ws.send(JSON.stringify({ ap_subscribe: ["room:42"], history: 50 }));
 // → {"ap_channel":"room:42","data":{…},"ap_history":true}  ×(up to 50), then live frames
 ```
 
-History depth is a per-org entitlement (`max_ws_history`) — see [Limits](/docs/features/realtime/limits).
+History depth is a per-org entitlement (`max_ws_history`); see [Limits](/docs/features/realtime/limits).
 
 ## Delivery
 

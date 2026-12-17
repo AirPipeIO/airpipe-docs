@@ -44,7 +44,7 @@ export function ModuleDiagram({ type, yaml, height = 220 }) {
   );
 }
 
-// Render a full config — used to show module references (a|module::…|) resolved and
+// Render a full config, used to show module references (a|module::…|) resolved and
 // unpacked inside a real workflow. Pass `modules` ({ handle: { type, spec } }) so the
 // referencing actions show the module's real content + a hover-preview chip.
 export function ConfigDiagram({ yaml, modules, height = 460 }) {

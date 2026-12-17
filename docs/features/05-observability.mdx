@@ -13,7 +13,7 @@ propagation to upstreams.
 
 :::note
 Trace export needs engine **3.11.2** or later. Earlier versions logged
-`failed to initialize OTel tracer — tracing disabled` with
+`failed to initialize OTel tracer` with
 `Exporter build error: no http client specified` at startup and sent nothing.
 :::
 
@@ -29,7 +29,7 @@ AIRPIPE_OTEL_ENDPOINT="http://localhost:4318/v1/traces" ./airpipe server
 
 :::warning
 The exporter uses **OTLP over HTTP/protobuf**, not gRPC. Point it at your
-collector's HTTP port (commonly **4318**, path `/v1/traces`) — not the gRPC
+collector's HTTP port (commonly **4318**, path `/v1/traces`), not the gRPC
 `4317` port, or no traces will arrive. A malformed endpoint now **fails to
 initialize with a logged error** (engine ≥ 1.7.2); but a collector that's simply
 **unreachable at runtime** drops spans silently (OTLP batches in the background),
@@ -41,7 +41,7 @@ so still verify spans land in your backend.
 | Env var | Purpose | Default |
 |---|---|---|
 | `AIRPIPE_OTEL_ENDPOINT` | OTLP HTTP endpoint | (disabled) |
-| `AIRPIPE_OTEL_HDR_<NAME>` | Add header `<name>` to exports (e.g. `AIRPIPE_OTEL_HDR_AUTHORIZATION`) | — |
+| `AIRPIPE_OTEL_HDR_<NAME>` | Add header `<name>` to exports (e.g. `AIRPIPE_OTEL_HDR_AUTHORIZATION`) | none |
 | `AIRPIPE__OTEL_SAMPLE_RATIO` | Sampling ratio 0.0–1.0 (note the **double** underscore) | `1.0` |
 | `AIRPIPE__OTEL_EXPORT_TIMEOUT_SECS` | Export timeout | `30` |
 

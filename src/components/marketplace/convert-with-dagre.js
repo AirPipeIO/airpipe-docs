@@ -3,7 +3,7 @@ import dagre from "dagre";
 
 // A reusable-module reference is the single string `a|module::<handle>|`. The engine
 // splices the module in before execution, but in the raw config YAML it sits verbatim
-// wherever a typed value is expected — most visibly as an item in an interface's
+// wherever a typed value is expected, most visibly as an item in an interface's
 // `actions` list. Detect it so the visualizer can draw a dedicated module node instead
 // of a meaningless empty "Action N".
 const MODULE_REF_RE = /^a\|module::([^|]+)\|$/;
@@ -34,7 +34,7 @@ function moduleSpecFor(modules, handle) {
 
 // The marketplace stores a module file's CONTENT as the bare spec (the `type` lives in
 // file metadata, not the YAML). Infer the module type from the spec's shape so we can
-// render/resolve it. Order matters — check the most distinctive keys first.
+// render/resolve it. Order matters: check the most distinctive keys first.
 function inferModuleType(spec) {
   const s = spec && typeof spec === "object" ? spec : {};
   if (s.driver || s.conn_string || s.dbname || s.document_operation)
@@ -49,7 +49,7 @@ function inferModuleType(spec) {
 
 // Resolve `a|module::<handle>|` references in a config against a map of the pack's module
 // definitions ({ handle: { type, spec } }). Rather than draw an opaque "reference", we
-// INLINE the module's spec so the referencing action renders the module's real content —
+// INLINE the module's spec so the referencing action renders the module's real content:
 // its assertions, transforms, DB driver, etc. A `__module*` tag is left behind so the node
 // can still show a "from module: <handle>" badge. Refs with no known definition are left
 // as-is (they fall back to a collapsed module node).
@@ -112,7 +112,7 @@ function resolveConfigModules(config, modules) {
 const TRANSPORT_KEYS = ["mqtt", "ws", "mcp"];
 
 // Whether an interface that also declares a transport is reachable over HTTP in its own
-// right. It has to say so explicitly — a `method`, or `output: http`. A pure MQTT or
+// right. It has to say so explicitly: a `method`, or `output: http`. A pure MQTT or
 // WebSocket interface declares neither, so absence is NOT an HTTP surface here. (This is
 // only consulted for interfaces that carry a transport key; a plain interface has none
 // and falls through to "http" regardless.)
@@ -122,7 +122,7 @@ function isHttpExposed(cfg) {
 
 // What fires this interface, as a PRIMARY kind plus any additional surfaces.
 //
-// An interface is frequently exposed on more than one surface at once — 12 of the 18
+// An interface is frequently exposed on more than one surface at once: 12 of the 18
 // non-HTTP-trigger interfaces in the marketplace corpus are also HTTP routes, and
 // mcp-quickstart's whole premise is that every interface is both an HTTP route and an
 // MCP tool. Letting a transport win outright would hide that interface's method and
@@ -140,7 +140,7 @@ function interfaceTriggerKind(interfaceConfig) {
 }
 
 // Transports carried by this interface that the primary kind doesn't already convey,
-// as [{ kind, target }] — rendered as extra chips so a dual-surface interface shows both.
+// as [{ kind, target }], rendered as extra chips so a dual-surface interface shows both.
 function interfaceExtraTriggers(interfaceConfig, primaryKind) {
   if (!interfaceConfig || typeof interfaceConfig !== "object") return [];
   return TRANSPORT_KEYS.filter(
@@ -151,7 +151,7 @@ function interfaceExtraTriggers(interfaceConfig, primaryKind) {
   }));
 }
 
-// The line shown under the interface name — a topic for MQTT, a channel for WS, the
+// The line shown under the interface name: a topic for MQTT, a channel for WS, the
 // tool name for MCP, and the route for plain HTTP.
 function interfaceTriggerTarget(interfaceConfig, kind) {
   const cfg = interfaceConfig || {};
@@ -304,7 +304,7 @@ function createActionNode(id, name, action, interfaceName, position) {
   const isModuleRef = !!action.__moduleRef;
 
   if (isModuleRef) {
-    // Reuse the default action node but flag it — the node renders a "Module" badge,
+    // Reuse the default action node but flag it: the node renders a "Module" badge,
     // the handle, and the a|module::…| marker with a violet accent.
     nodeColor = "#7c3aed";
     textColor = "#fff";
@@ -320,7 +320,7 @@ function createActionNode(id, name, action, interfaceName, position) {
   } else if (action.command) {
     // NB: `defaultActionNode` already renders a Command skin (terminal icon, green
     // badge) off the action shape. Emitting a bespoke "command" type here would need a
-    // matching entry in WorkFlowEditor's `nodeTypes` map — without one React Flow falls
+    // matching entry in WorkFlowEditor's `nodeTypes` map: without one React Flow falls
     // back to its built-in node and the action silently loses its menu, delete and
     // add-after button. Same for `email` below.
     nodeColor = "#10b981";
@@ -532,7 +532,7 @@ function createFlatLookup(
       ? nestedNodeIds[nestedNodeIds.length - 1]
       : loopHeaderNodeId;
 
-  // 4. Build visual-only loop-back edge (NOT added to dagre — would create a cycle)
+  // 4. Build visual-only loop-back edge (NOT added to dagre, would create a cycle)
   const loopBackEdge =
     nestedNodeIds.length > 0
       ? {
@@ -977,7 +977,7 @@ function convertConfigToReactFlow(
     const actionNodeMap = new Map();
 
     // Detect what actually triggers this interface. The engine supports more than HTTP
-    // and cron — `mqtt`, `ws` and `mcp` interfaces carry no method/route, so treating
+    // and cron: `mqtt`, `ws` and `mcp` interfaces carry no method/route, so treating
     // everything non-schedule as HTTP made them render as `GET /<name>`, which is a
     // route that does not exist.
     const triggerKind = interfaceTriggerKind(interfaceConfig);
@@ -1063,7 +1063,7 @@ function convertConfigToReactFlow(
 
         // A DB action using a module-backed connection (database: <name> where the
         // global connection is a|module::…|) gets a badge naming the module, plus the
-        // resolved driver so the node shows the real engine (e.g. PostgreSQL) — the node
+        // resolved driver so the node shows the real engine (e.g. PostgreSQL); the node
         // otherwise only sees the ORIGINAL global, where the value is still a module ref.
         const connName = action.database;
         if (node.data && typeof connName === "string") {
@@ -1254,7 +1254,7 @@ function convertConfigToReactFlow(
 /**
  * Standalone-module layout.
  *
- * A module isn't a config — it has no `interfaces`, it's a single bare typed spec
+ * A module isn't a config: it has no `interfaces`, it's a single bare typed spec
  * (Action | Database | Assert | NetworkPolicy | Schedule). We render it as one
  * self-contained node so the module editors/list can preview it in the same
  * visualizer. The spec is shaped into a synthetic action so the existing
@@ -1271,7 +1271,7 @@ function convertModuleToReactFlow(
   const s = spec && typeof spec === "object" ? spec : {};
 
   // Shape the spec into an action so the EXISTING node renderers show the module's real
-  // content — Assert -> its assertion tests, Database -> its driver, Action -> its steps.
+  // content: Assert -> its assertion tests, Database -> its driver, Action -> its steps.
   let synthetic;
   let label;
   let forceType = null;
@@ -1336,7 +1336,7 @@ function convertModuleToReactFlow(
     moduleType,
     globalConfig: {}
   };
-  // Leave positioning to fitView (a single node) — an absolute offset can land it
+  // Leave positioning to fitView (a single node): an absolute offset can land it
   // outside a small thumbnail viewport before the fit runs.
   node.position = { x: 0, y: 0 };
 

@@ -1,6 +1,6 @@
 Asserts validate data. Add an `assert:` block with a list of `tests` to an action
 (to gate it) or to an interface (to check the final result). Each test resolves a
-value — with `value` (a JSON path), `jq`, `pointer`, or an `action` reference —
+value, with `value` (a JSON path), `jq`, `pointer`, or an `action` reference,
 then checks it with one or more conditions.
 
 ```yml
@@ -18,7 +18,7 @@ actions:
           is_greater_than_or_equal_to: 18
 ```
 
-The condition vocabulary is large — equality and ordering, string/pattern
+The condition vocabulary is large: equality and ordering, string/pattern
 (`contains`, `like`, `regex`, …), type and emptiness, and specialized validators
 (`is_valid_jwt`, `is_valid_hmac`, `verify_bcrypt`, `verify_signature`,
 `verify_schema`, `semver_matches`, …). The `filter` transform reuses the same
@@ -38,8 +38,8 @@ it produced nothing to judge: the tests do not run, and the action answers with 
 
 This holds for Postgres, MySQL, SQL Server, SQLite and MongoDB (MongoDB from 3.22.1). The driver's own message is kept in `errors`. Upstream failures answer `503` rather than `502` /
 `504` so the body reaches the caller: proxies and CDNs commonly replace the body of a `502` or
-`504` with their own error page. A failure caused by the request's data — a
-duplicate key, a value a column rejects — is still judged by the tests, so a check that
+`504` with their own error page. A failure caused by the request's data (a
+duplicate key, a value a column rejects) is still judged by the tests, so a check that
 answers `409` for a duplicate keeps doing so.
 
 ```yml
@@ -116,7 +116,7 @@ other checks are not run; when it is present, they are:
 `not_contains` against a string or a number. Write a number operand in quotes: YAML reads an
 unquoted `3.10` as the number `3.1`, which would match `"3.15"`. Rather than guess, the
 engine refuses an unquoted number: validation rejects it, and at run time the test fails with
-`starts_with: 2026 is a number, and starts_with compares text — write it in quotes ("2026"), or add ->to_string to the marker it comes from.`
+`starts_with: 2026 is a number, and starts_with compares text`, and says what to do: write it in quotes (`"2026"`), or add `->to_string` to the marker it comes from.
 An operand taken from a marker (`starts_with: a|body::prefix|`) is checked once it resolves:
 a number from the data needs `->to_string`, and a marker that resolves to nothing fails the
 check.

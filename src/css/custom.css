@@ -6,7 +6,7 @@
  *   blue #228be6 -> green #40c057 gradient identity · 8px radius
  *   hover-lift (translateY/scale) · system font + source-code-pro mono · 1.7 prose
  * Dark is the only mode (colorMode.disableSwitch). Everything below targets
- * existing Infima classes/variables — nothing is swizzled.
+ * existing Infima classes/variables; nothing is swizzled.
  */
 
 :root {
@@ -98,7 +98,7 @@ body {
    (.navbar-sidebar) and its backdrop as position:fixed CHILDREN of .navbar.
    A non-none backdrop-filter makes .navbar the containing block for those
    fixed descendants, so top/bottom:0 resolve against the ~60px navbar instead
-   of the viewport — the drawer collapses to a thin strip and its links become
+   of the viewport: the drawer collapses to a thin strip and its links become
    unreachable behind the page. Dropping the filter while the drawer is open
    restores the viewport as the containing block. The blur is moot here anyway:
    the drawer + dark backdrop already cover the page. */

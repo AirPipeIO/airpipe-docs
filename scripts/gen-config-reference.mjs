@@ -21,7 +21,7 @@ const OUT_DIR = path.join(DOCS_DIR, "reference");
 // page with the matching basename (e.g. reference-content/04-inputs-http.md ->
 // docs/reference/04-inputs-http.md, after the H1, before the field tables).
 // This is how a single Reference page carries BOTH the stable narrative AND the
-// always-current schema tables — so there is no separate Configuration page to
+// always-current schema tables, so there is no separate Configuration page to
 // keep in sync. These files ARE committed (unlike the generated output).
 const CONTENT_DIR = path.join(REPO_ROOT, "reference-content");
 let PROSE = {}; // page file base -> markdown
@@ -44,7 +44,7 @@ const PAGES = [
       "RunOnConfig", "ConditionalInput", "ConditionalInputConfig", "AgentAction", "AgentMcpServer",
       "AgentMemory",
       // `code:` is an action like any other, so its types belong here rather than falling
-      // through to "other types" — which is where they were, leaving the feature with a
+      // through to "other types", which is where they were, leaving the feature with a
       // guide page and no reference entry anyone could find.
       "CodeAction", "CodeConfig", "CodeMode", "CodeLanguage"],
   },
@@ -200,8 +200,8 @@ function summarize(desc) {
 }
 
 // Full def-level description, safe to render as prose: demote headings to bold
-// so `## Example` inside a doc-comment doesn't pollute the page TOC. Fence-aware
-// — a `# ...` line inside a ```` ``` ```` block is a YAML comment, not a heading,
+// so `## Example` inside a doc-comment doesn't pollute the page TOC. Fence-aware:
+// a `# ...` line inside a ```` ``` ```` block is a YAML comment, not a heading,
 // so it must be left verbatim (demoting it would corrupt the code example).
 function proseDescription(desc) {
   if (!desc) return "";
@@ -218,8 +218,8 @@ function proseDescription(desc) {
     .trim();
 }
 
-// A field whose doc-comment carries more than its one-line table summary — a
-// fenced example or a subheading — gets an expandable block below the table,
+// A field whose doc-comment carries more than its one-line table summary (a
+// fenced example or a subheading) gets an expandable block below the table,
 // since a markdown table cell can only hold the single summarize() line.
 function hasExtendedDesc(desc) {
   return !!desc && /```|\n#{1,6}\s/.test(String(desc).replace(/\r\n/g, "\n"));
@@ -282,10 +282,10 @@ function renderUnionMember(m, currentFile) {
     const tag = req[0];
     const inner = typeStr(m.properties[tag], currentFile);
     const s = summarize(m.description);
-    return `\`${tag}\` → ${inner}${s ? ` — ${s}` : ""}`;
+    return `\`${tag}\` → ${inner}${s ? `: ${s}` : ""}`;
   }
   const s = summarize(m.description);
-  return `${typeStr(m, currentFile)}${s ? ` — ${s}` : ""}`;
+  return `${typeStr(m, currentFile)}${s ? `: ${s}` : ""}`;
 }
 
 function renderDef(name, currentFile) {
@@ -295,7 +295,7 @@ function renderDef(name, currentFile) {
 
   // Enum type
   if (d.enum && !d.properties) {
-    out.push(`**Type:** \`string\` — one of: ${d.enum.map((v) => `\`${v}\``).join(", ")}`, "");
+    out.push(`**Type:** \`string\`, one of: ${d.enum.map((v) => `\`${v}\``).join(", ")}`, "");
     return out.join("\n");
   }
 

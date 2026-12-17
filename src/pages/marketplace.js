@@ -157,7 +157,7 @@ function Gallery({ onOpen }) {
       <div className={styles.hero}>
         <h1 className={styles.h1}>Marketplace</h1>
         <p className={styles.sub}>
-          Ready-to-deploy Air Pipe configurations. Preview the workflow, README and YAML — then deploy in one click.
+          Ready-to-deploy Air Pipe configurations. Preview the workflow, README and YAML, then deploy in one click.
         </p>
         <div className={styles.searchBox}>
           <IconSearch size={18} />
@@ -375,7 +375,7 @@ export default function MarketplacePage() {
   }, []);
 
   return (
-    <Layout title="Marketplace" description="Browse ready-to-deploy Air Pipe configurations — preview the workflow, README and YAML.">
+    <Layout title="Marketplace" description="Browse ready-to-deploy Air Pipe configurations. Preview the workflow, README and YAML.">
       {slug ? <Detail slug={slug} onBack={() => open(null)} /> : <Gallery onOpen={open} />}
     </Layout>
   );

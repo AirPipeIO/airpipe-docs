@@ -61,7 +61,7 @@ Frames arrive on the channel like any other push, with the stream envelope under
 ```
 
 - `seq` increases by one per frame, so a client can tell if it missed something.
-- `delta` is a run of characters, not a single token — see batching below.
+- `delta` is a run of characters, not a single token; see batching below.
 - `done` marks the end. A client should treat this as the signal to stop, not silence.
 - `error` appears on the final frame when the action failed: the upstream returned an
   error, the stream was cut off before the model finished, it went idle past
@@ -87,7 +87,7 @@ action's own body is unchanged and any assert or transform on it still works.
 
 Deltas are **not** published one per token. Each publish fans out to every node holding a
 subscriber, so a five-hundred-token answer would mean five hundred fan-outs. The forwarder
-buffers instead and flushes about every 50ms or 200 characters, whichever comes first —
+buffers instead and flushes about every 50ms or 200 characters, whichever comes first:
 roughly twenty frames a second, which reads as smooth. Tune with `flush_ms` and
 `flush_chars` if you need to.
 
@@ -103,7 +103,7 @@ model call, and the count is reported on the terminal frame.
 ```
 
 with a `202`, and the run continues in the background. Reach for it when the work outlives
-what the caller — or a proxy in front of you — will wait for.
+what the caller (or a proxy in front of you) will wait for.
 
 It works the same on managed Air Pipe and self-hosted (engine 3.10.1 and later on managed).
 
@@ -128,7 +128,7 @@ arrive on the channel, and gets the complete body when the action finishes.
 
 ## Subscribing
 
-Clients subscribe exactly as they would to any channel — see
+Clients subscribe exactly as they would to any channel; see
 [WebSocket channels](/docs/features/realtime/websocket) for the control frames, and
 [Realtime auth](/docs/features/realtime/realtime-auth) for restricting who may join one. Per-organisation
 bounds are in [Realtime limits](/docs/features/realtime/limits).

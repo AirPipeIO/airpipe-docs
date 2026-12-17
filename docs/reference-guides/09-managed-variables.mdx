@@ -49,22 +49,22 @@ To substitute a managed variable the following convention is followed `a|ap_var:
 
 ### var:: vs ap_var:: vs secret::
 
-Air Pipe has three ways to reference stored values — don't confuse them:
+Air Pipe has three ways to reference stored values:
 
 | Marker | Source | Scope |
 |---|---|---|
 | `a\|var::NAME\|` | `global.variables` in the config itself | This config |
 | `a\|ap_var::NAME\|` | **Managed variables** stored on the platform | Organization (shared across configs) |
-| `a\|secret::NAME\|` | `global.secrets` in the config (local/Vault/AWS KMS/command — see [Secrets](/docs/configuration/globals/secrets)) | This config |
+| `a\|secret::NAME\|` | `global.secrets` in the config (local/Vault/AWS KMS/command; see [Secrets](/docs/configuration/globals/secrets)) | This config |
 
-This page covers **`ap_var::`** — the platform-managed variables.
+This page covers **`ap_var::`**, the platform-managed variables.
 
 ### Encryption
 
 Encrypted managed variables use **AES-256-GCM envelope encryption**: a master key
 (held by the platform) protects a per-organization key, which in turn protects
 each value with its own nonce. Decryption happens **only at runtime**, at the
-moment of interpolation — the list/UI never returns decrypted values. Encryption
+moment of interpolation; the list/UI never returns decrypted values. Encryption
 adds a small per-access overhead, so only encrypt genuinely sensitive values.
 
 ### Environments
@@ -72,7 +72,7 @@ adds a small per-access overhead, so only encrypt genuinely sensitive values.
 A managed variable can hold a single value, or **separate `staging` and
 `production` values**. When both are set, Air Pipe picks the right one based on
 the environment the request runs under. When you set per-environment values you
-must provide **both** staging and production (or just the single base value) —
+must provide **both** staging and production (or just the single base value),
 not one on its own.
 
 ### Permissions
@@ -83,7 +83,7 @@ the hosted `configuration` or `api key` accessing the variable must carry the
 matching role.
 
 :::note
-Variable names are not enforced to be unique — lookups match by organization +
+Variable names are not enforced to be unique: lookups match by organization +
 name and take the first result, so avoid reusing a name for different values.
 :::
 ### Self-hosted, without an account
@@ -91,7 +91,7 @@ name and take the first result, so avoid reusing a name for different values.
 `ap_var::` normally resolves against the platform, which needs an organization. A
 self-hosted engine that has never been associated with an account has no organization
 to ask, so before **3.6.0** the marker was skipped and interpolated to the literal text
-`null` — quietly. Since every marketplace pack is written against `ap_var::`, none of
+`null`, quietly. Since every marketplace pack is written against `ap_var::`, none of
 them could run on an air-gapped or account-less engine, and the failure looked like a
 successful run that happened to send the four characters `n-u-l-l` as your API key.
 
@@ -100,8 +100,8 @@ platform lookup:
 
 | Source | Form |
 |---|---|
-| Environment | `AIRPIPE__AP_VAR__<NAME>` — one variable per environment variable |
-| File | `AIRPIPE__AP_VAR_FILE` — a path to a YAML or JSON map of `name: value` |
+| Environment | `AIRPIPE__AP_VAR__<NAME>`, one variable per environment variable |
+| File | `AIRPIPE__AP_VAR_FILE`, a path to a YAML or JSON map of `name: value` |
 
 ```bash
 # environment
@@ -119,7 +119,7 @@ AIRPIPE__AP_VAR_FILE=./vars.yml airpipe server --config-dir ./configs
 The environment wins where both define the same name. Names are matched exactly and then
 upper-cased, so a config written as `a|ap_var::sheet_id|` is served by
 `AIRPIPE__AP_VAR__SHEET_ID`. File values are stringified, so `PORT: 8080` and
-`PORT: "8080"` behave identically — a marker always substitutes text.
+`PORT: "8080"` behave identically: a marker always substitutes text.
 
 A file that is named but cannot be read, or that is not a `name: value` map, logs a
 warning and supplies nothing rather than stopping the engine.
@@ -130,5 +130,5 @@ loaded as a config, and a variables map is not one, so the engine refuses to sta
 names the first key it did not recognise.
 :::
 
-Managed mode is unaffected — it resolves managed variables as it always has, and never
+Managed mode is unaffected: it resolves managed variables as it always has, and never
 consults these local sources.

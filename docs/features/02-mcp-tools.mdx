@@ -36,7 +36,7 @@ interfaces:
 ## Input schema
 
 The tool's `inputSchema` is generated automatically from the interface's
-`assert` tests against `a|body|` / `a|params|` — the test vocabulary (types,
+`assert` tests against `a|body|` / `a|params|`: the test vocabulary (types,
 patterns, min/max, `is_uuid`, semver, …) maps to JSON Schema. Write clear
 assertions and agents get an accurate tool signature for free.
 
@@ -159,11 +159,11 @@ mcp_servers:
 
 | Field | Effect |
 |---|---|
-| `title` | `serverInfo.title` — the display name in the client's UI. |
-| `instructions` | The `initialize` result's `instructions`. MCP registries (mcp.so, Glama, Smithery, PulseMCP) read a remote server's listing description straight off this — there is no other place to write one. |
+| `title` | `serverInfo.title`: the display name in the client's UI. |
+| `instructions` | The `initialize` result's `instructions`. MCP registries (mcp.so, Glama, Smithery, PulseMCP) read a remote server's listing description straight off this; there is no other place to write one. |
 | `default` | Adopt every tool that names no server, and serve them on the bare endpoint. At most one per org + environment. |
 
-Without a declaration, tools still publish — under the built-in server name, and a
+Without a declaration, tools still publish under the built-in server name, and a
 registry listing renders as a bare name plus a wall of tool descriptions.
 
 ### Named servers
@@ -206,12 +206,12 @@ interfaces:
 
 Rules worth knowing:
 
-- **Ids are URL segments** — 1–64 characters of `a-z`, `0-9` or `-`.
+- **Ids are URL segments**: 1–64 characters of `a-z`, `0-9` or `-`.
 - **Only one server may set `default: true`.** Deploy-time validation rejects a
   second one in the same config; across configs the first by config name wins and
   the engine warns.
-- **A tool naming a server nothing declares is published on no server** — never on
-  the default one — and a request to an undeclared route segment is refused rather
+- **A tool naming a server nothing declares is published on no server** (never on
+  the default one), and a request to an undeclared route segment is refused rather
   than served the default server's tools.
 - **A config declaring `mcp_servers` may only reference its own ids.** Naming an id
   declared elsewhere is fine *if* this config declares nothing itself; mixing the
@@ -222,15 +222,15 @@ Rules worth knowing:
 
 ## Gating discovery
 
-`tools/call` is protected by the interface's own actions — a `ValidateJwt` step,
+`tools/call` is protected by the interface's own actions: a `ValidateJwt` step,
 `is_valid_jwt`, org/role checks. But `tools/list` (how a client **discovers**
 what exists) runs no interface, so those actions never fire for it. By default an
 `mcp.enabled` tool is therefore **publicly discoverable**: anyone who can reach
 the MCP endpoint sees its name, description, and input schema (calling it still
 requires whatever auth the interface enforces).
 
-When the tool catalog itself is sensitive — for example a managed endpoint you
-offer to your own customers, where different callers should see different tools —
+When the tool catalog itself is sensitive (for example a managed endpoint you
+offer to your own customers, where different callers should see different tools)
 set `list_authorizer` to the name of an interface that decides visibility. When a
 client lists tools, Air Pipe runs that interface **with the caller's forwarded
 credential**; the tool appears only if it returns `2xx`. It reuses the exact same
@@ -268,13 +268,13 @@ interfaces:
 
 How it behaves:
 
-- **Tools without a `list_authorizer` stay public** — mix public and gated tools
+- **Tools without a `list_authorizer` stay public**: mix public and gated tools
   freely in one endpoint.
 - **An anonymous caller** (no credential) never triggers an authorizer run and
-  sees only public tools — gated tools can't be enumerated.
-- **Different callers see different tools** — the authorizer can inspect the
+  sees only public tools; gated tools can't be enumerated.
+- **Different callers see different tools**: the authorizer can inspect the
   JWT's org/role/scope, so discovery is scoped to each caller's claims.
-- **Fail-closed** — an unknown authorizer interface, a resolve error, or any
+- **Fail-closed**: an unknown authorizer interface, a resolve error, or any
   non-`2xx` hides the tool.
 
 The credential is forwarded from the request's `Authorization: Bearer …` or

@@ -358,7 +358,7 @@
   min-height: 0;
 }
 
-/* Neutralize the default ReactFlow node wrapper — our custom nodes are the box. */
+/* Neutralize the default ReactFlow node wrapper: our custom nodes are the box. */
 :global(.react-flow__node) {
   background: transparent !important;
   border: none !important;

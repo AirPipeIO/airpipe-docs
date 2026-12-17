@@ -6,7 +6,7 @@ displayed_sidebar: featuresSidebar
 
 # Flow control
 
-Control **whether and when** each action runs — order actions, gate them on
+Control **whether and when** each action runs: order actions, gate them on
 others' success or failure, retry, delay, and branch. Also known as workflow
 control.
 
@@ -59,7 +59,7 @@ Before Air Pipe 3.16.1 a gate did not wait: without `run_when_finished: [Lookup]
 
 `run_when_failed` on an action whose dependency **succeeded** means "this branch does not
 apply". That is a clean skip, not a failure: the action carries no error, contributes
-nothing to the interface's error status, and its own dependents skip in turn — exactly how
+nothing to the interface's error status, and its own dependents skip in turn, exactly how
 `run_when_succeeded` treats a skipped dependency.
 
 ```yml
@@ -73,7 +73,7 @@ nothing to the interface's error status, and its own dependents skip in turn —
   run_when_failed: [Pay]         # runs when Pay failed; skipped cleanly otherwise
 ```
 
-Only an *unresolvable* gate is an error — naming an action that does not exist in the
+Only an *unresolvable* gate is an error: naming an action that does not exist in the
 interface.
 
 This matters when you set `http_code_fallback_strategy: any_action`: the unused half of a

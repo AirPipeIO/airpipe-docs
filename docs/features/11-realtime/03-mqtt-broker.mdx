@@ -6,7 +6,7 @@ displayed_sidebar: featuresSidebar
 
 # MQTT broker
 
-Air Pipe runs a real MQTT broker — pub/sub, wildcards, retained messages, QoS 0/1/2, sessions, LWT —
+Air Pipe runs a real MQTT broker (pub/sub, wildcards, retained messages, QoS 0/1/2, sessions, LWT)
 carried over secure WebSocket. On top of the broker, a publish to an **interface-shaped topic** also
 runs that interface's Air Pipe pipeline. It's an alternative to EMQX/HiveMQ/AWS IoT that also runs
 your logic on the message.
@@ -31,14 +31,14 @@ for example `connection limit reached: 5 connections per organization on this no
 
 ## Broker features (no config needed)
 
-- **Wildcards** — subscribe `production/telemetry/+` (one level) or `production/#` (all).
-- **Retained** — publish with `retain: true`; a new/reconnecting subscriber gets the last value at once.
-- **QoS 0 / 1 / 2** — at-most-once / at-least-once / exactly-once.
-- **Sessions / LWT** — clean or persistent sessions, keep-alive, last-will.
+- **Wildcards**: subscribe `production/telemetry/+` (one level) or `production/#` (all).
+- **Retained**: publish with `retain: true`; a new/reconnecting subscriber gets the last value at once.
+- **QoS 0 / 1 / 2**: at-most-once / at-least-once / exactly-once.
+- **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will.
 
 ## Topics that run a pipeline
 
-A publish to `<environment>/<interface>/<trigger>` triggers that interface — the published JSON is
+A publish to `<environment>/<interface>/<trigger>` triggers that interface: the published JSON is
 `a|body|`. Declare the trigger with the `mqtt:` marker:
 
 ```yml
@@ -46,7 +46,7 @@ name: Telemetry
 interfaces:
   telemetry:
     mqtt: "reading"          # production/telemetry/reading → runs this pipeline (no `output` needed)
-    # output: http           # optional — also accept the reading over HTTP (dual interface)
+    # output: http           # optional: also accept the reading over HTTP (dual interface)
     actions:
       - name: Validate
         input: a|body|
@@ -62,13 +62,13 @@ interfaces:
 ```
 
 ```js
-// device publishes — broker delivers to subscribers AND the pipeline runs
+// device publishes: broker delivers to subscribers AND the pipeline runs
 c.publish("production/telemetry/reading",
   JSON.stringify({ device_id: "sensor-01", temp_c: 21.4 }), { qos: 1 });
 ```
 
 Plain pub/sub between clients works on **any** topic; only interface-shaped topics additionally run a
-pipeline. MQTT publish is fire-and-forget — to see a pipeline's result, persist it or forward it
+pipeline. MQTT publish is fire-and-forget: to see a pipeline's result, persist it or forward it
 (then read it back).
 
 ## Publishing from a pipeline
@@ -87,7 +87,7 @@ to a `processed` stream):
 
 ## Subscribe authorization
 
-Gate who may subscribe to an interface's topics with `subscribe_authorizer` — a sibling interface run
+Gate who may subscribe to an interface's topics with `subscribe_authorizer`, a sibling interface run
 with the requested topic as `a|body::channel|`; a non-2xx result drops the SUBSCRIBE (no subscription).
 See [Auth](/docs/features/realtime/realtime-auth).
 

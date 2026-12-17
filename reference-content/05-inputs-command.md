@@ -1,4 +1,4 @@
-Run terminal commands as an action input — CLI tools, scripts, `curl`, `df`, `ps`,
+Run terminal commands as an action input: CLI tools, scripts, `curl`, `df`, `ps`,
 package managers, and so on. Parse the output into structured data with `parse`.
 
 ```yml
@@ -11,7 +11,7 @@ actions:
         split_whitespace: true
 ```
 
-Use `parse` / `parse_stderr` to turn stdout/stderr into JSON, CSV, or XML — by
+Use `parse` / `parse_stderr` to turn stdout/stderr into JSON, CSV, or XML, by
 delimiter, whitespace, line range, keys, or regex `matches`.
 
 ## Success and failure: `expect_exit`
@@ -39,6 +39,6 @@ config says, so an error branch can read the code and whatever the command wrote
 |---|---|
 | unset | `0` is success (the default) |
 | `2` | one exact code |
-| `[0, 1]` | any of a list — e.g. `grep`, where 1 means "no matches" |
+| `[0, 1]` | any of a list, e.g. `grep`, where 1 means "no matches" |
 | `any` | never fail on the exit code |
 

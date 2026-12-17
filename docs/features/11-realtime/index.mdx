@@ -6,8 +6,8 @@ displayed_sidebar: featuresSidebar
 
 # Realtime
 
-Air Pipe ships **two realtime transports on one stack** — native **WebSocket channels** and a real
-**MQTT broker** — with pub/sub, presence, history-rewind and retained state. Unlike a relay, the
+Air Pipe ships **two realtime transports on one stack**: native **WebSocket channels** and a real
+**MQTT broker**, with pub/sub, presence, history-rewind and retained state. Unlike a relay, the
 message can **run your pipeline** (validate, enrich, store, fan out), and unlike a raw broker it is
 **multi-tenant-safe** with per-org limits built in. One vendor for transport + logic + auth + billing,
 no message broker, Redis or NATS to operate.
@@ -16,33 +16,33 @@ no message broker, Redis or NATS to operate.
 
 | Use… | When |
 |---|---|
-| **[WebSocket channels](/docs/features/realtime/websocket)** | Browser/app realtime — live dashboards, chat, presence, notifications, collaborative UIs. Simple JSON frames; browsers connect natively. |
-| **[MQTT broker](/docs/features/realtime/mqtt)** | IoT / devices / anything already speaking MQTT — telemetry, commands, sensor fleets. Full broker semantics (wildcards, retained, QoS, sessions). |
+| **[WebSocket channels](/docs/features/realtime/websocket)** | Browser/app realtime: live dashboards, chat, presence, notifications, collaborative UIs. Simple JSON frames; browsers connect natively. |
+| **[MQTT broker](/docs/features/realtime/mqtt)** | IoT / devices / anything already speaking MQTT: telemetry, commands, sensor fleets. Full broker semantics (wildcards, retained, QoS, sessions). |
 
 Both deliver across all nodes over Air Pipe's private mesh, both can trigger your pipelines, and both
 are bounded by the same [per-org limits](/docs/features/realtime/limits).
 
 ## What you get
 
-- **Pub/sub + wildcards** — publish to a channel/topic; every subscriber (on any node) receives it.
-- **[Presence](/docs/features/realtime/websocket#presence)** — who's on a channel, with enter/leave events (WS).
-- **[History-rewind](/docs/features/realtime/websocket#history)** — replay the last _N_ messages on subscribe (WS).
-- **Retained state** — a new subscriber immediately gets the channel's last value.
-- **[Flexible auth](/docs/features/realtime/realtime-auth)** — fully open/public, Air Pipe-issued tokens,
+- **Pub/sub + wildcards**: publish to a channel/topic; every subscriber (on any node) receives it.
+- **[Presence](/docs/features/realtime/websocket#presence)**: who's on a channel, with enter/leave events (WS).
+- **[History-rewind](/docs/features/realtime/websocket#history)**: replay the last _N_ messages on subscribe (WS).
+- **Retained state**: a new subscriber immediately gets the channel's last value.
+- **[Flexible auth](/docs/features/realtime/realtime-auth)**: fully open/public, Air Pipe-issued tokens,
   your own JWT (shared-secret or JWKS), or a backend API key.
-- **In-pipeline processing** — an interface-shaped message runs its Air Pipe pipeline.
+- **In-pipeline processing**: an interface-shaped message runs its Air Pipe pipeline.
 
 ## A 30-second example
 
-A public WebSocket feed — visitors subscribe with no auth, your backend publishes:
+A public WebSocket feed. Visitors subscribe with no auth, your backend publishes:
 
 ```yml
 name: LiveUpdates
 interfaces:
   feed:
-    ws: "on"              # realtime — no `output` needed
+    ws: "on"              # realtime, no `output` needed
     public: true          # browsers connect with no credential (non-sensitive data)
-    # output: http        # optional — ALSO serve this exact interface over HTTP (see Dual interface)
+    # output: http        # optional: ALSO serve this exact interface over HTTP (see Dual interface)
     actions:
       - name: Ping
         input: a|body|
@@ -51,10 +51,10 @@ interfaces:
 ## Dual interface
 
 An interface's transport is set by markers, not by `output`: `ws: "on"` makes it a WebSocket
-interface, `mqtt:` makes it MQTT-triggered — **no `output` field is required** for realtime. Adding
+interface, `mqtt:` makes it MQTT-triggered. **No `output` field is required** for realtime. Adding
 `output: http` doesn't change realtime; it *additionally* exposes the **same interface, same pipeline**
 over HTTP at `/dev/pipe/<org>/<env>/<interface>`. So one definition can serve WebSocket **and** MQTT
-**and** HTTP at once — pick per interface:
+**and** HTTP at once. Pick per interface:
 
 ```yml
 interfaces:

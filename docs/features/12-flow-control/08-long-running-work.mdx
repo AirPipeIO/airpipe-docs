@@ -41,7 +41,7 @@ the rest when it comes due.
     text: Thanks for your order. How did it go?
 ```
 
-Under `AIRPIPE__MAX_DELAY_SECS` (default 300s) a `delay` simply sleeps — that is ordinary
+Under `AIRPIPE__MAX_DELAY_SECS` (default 300s) a `delay` simply sleeps: that is ordinary
 pacing between steps and nothing changes. Above it the run is suspended, and the caller gets:
 
 ```json
@@ -49,7 +49,7 @@ pacing between steps and nothing changes. Above it the run is suspended, and the
 ```
 
 with HTTP `202`. A day later the scheduler picks the run up, restores what had already run,
-and continues from `SendFollowUp`. `Confirm` is **not** run again — its result comes back out
+and continues from `SendFollowUp`. `Confirm` is **not** run again: its result comes back out
 of the store, so `a|Confirm::id|` resolves exactly as it did the day before.
 
 ## Waiting for something to finish
@@ -82,8 +82,8 @@ Poll instead. An `assert` that fails while the job is still running turns `retry
     delay: 60000
 ```
 
-A job still running answers `200` with a status that is not `completed` — a success as far as
-HTTP is concerned — so the assert is what decides to go round again. `retry` here means "until
+A job still running answers `200` with a status that is not `completed` (a success as far as
+HTTP is concerned), so the assert is what decides to go round again. `retry` here means "until
 the answer changes", not only "after an error".
 
 The waits add up past the in-process window almost immediately, so from then on the run is
@@ -105,7 +105,7 @@ the gap between now and a datetime, and the trailing `s` makes it a duration:
   delay: "a|body::due_at->until(seconds)|s"
 ```
 
-Same behaviour as any other long wait — parked if it is past the in-process window, resumed
+Same behaviour as any other long wait: parked if it is past the in-process window, resumed
 when it comes due.
 
 ## Waiting for a person
@@ -148,19 +148,19 @@ it would be a guess in both directions.
 ```
 
 The link `/_ap/resume/<org_uuid>/<token>` resumes the run, and **what is sent to it becomes the
-waiting action's output** — so `a|Approval::approved_by|` above reads the `approved_by` the
+waiting action's output**, so `a|Approval::approved_by|` above reads the `approved_by` the
 link carried.
 
 The link works two ways:
 
-- **Opened in a browser** — a link in an email — it shows a short page with a **Confirm**
+- **Opened in a browser** (a link in an email), it shows a short page with a **Confirm**
   button. Pressing it sends the link's query parameters (`approved_by=manager` here). Opening
   the link changes nothing, because mail scanners and chat link previews open links on their
   own; only the button answers. That is the same pattern as GitHub's or any approval tool's
   emailed links, which lead to a page rather than acting when opened.
 - **Called by a program**, it takes a `POST` with a JSON body, which becomes the output as is.
 
-Build the link from your engine's address — on managed Air Pipe, `https://api.airpipe.io` —
+Build the link from your engine's address (on managed Air Pipe, `https://api.airpipe.io`)
 and `a|org_uuid|`. To offer approve and reject, send two links that differ only in a
 parameter (`?decision=approve`, `?decision=reject`) and branch on `a|Approval::decision|`.
 
@@ -171,10 +171,10 @@ predictable like an order number: anyone holding the token can resume the run, e
 a password-reset link.
 
 Wait on the action that mints it, as the example does with `run_when_succeeded`. A token
-that does not resolve — the action had not run yet, or the field name is wrong — renders as
+that does not resolve (the action had not run yet, or the field name is wrong) renders as
 `null`, and `wait_for_callback` refuses it rather than parking a run anyone could resume.
 
-The organisation is in the URL and is not a secret — it already appears in every managed
+The organisation is in the URL and is not a secret: it already appears in every managed
 route. It is there so a token guessed in one organisation cannot reach a run in another, which
 matters because every managed tenant shares one table of parked runs. `a|org_uuid|` resolves
 it, so a config can build its own link.
@@ -185,7 +185,7 @@ which tokens exist.
 
 ### A deadline that passes is a failure
 
-`timeout` is required and cannot be unbounded — a wait nobody ever answers would hold a row
+`timeout` is required and cannot be unbounded: a wait nobody ever answers would hold a row
 forever. When it expires the waiting action **fails**, so everything gated on it with
 `run_when_succeeded` does not run.
 
@@ -196,10 +196,10 @@ unapproved.
 
 | | held open | survives a restart | returns when ready |
 |---|---|---|---|
-| `delay` under the window | yes, briefly | no | n/a — fixed wait |
-| `delay` over the window | no | yes | no — wakes once |
+| `delay` under the window | yes, briefly | no | n/a (fixed wait) |
+| `delay` over the window | no | yes | no, wakes once |
 | `retry` + `assert` | only until the window | yes, once suspended | yes |
-| `wait_for_callback` | no | yes | yes — the moment someone calls |
+| `wait_for_callback` | no | yes | yes, the moment someone calls |
 
 A resume is picked up on a 30-second tick, so it can be up to half a minute late. That is
 immaterial for hours and days; it is not a precise timer.
@@ -208,8 +208,8 @@ immaterial for hours and days; it is not a precise timer.
 
 Suspending needs somewhere durable to write.
 
-- **Managed** — already there, nothing to configure.
-- **Self-hosted** — set `AIRPIPE__DATABASE_URL`. The scheduler already uses this database, and
+- **Managed**: already there, nothing to configure.
+- **Self-hosted**: set `AIRPIPE__DATABASE_URL`. The scheduler already uses this database, and
   the suspended runs live alongside its own tables.
 
 ### How many runs may wait at once
@@ -217,13 +217,13 @@ Suspending needs somewhere durable to write.
 A parked run is a row now and a whole interface execution later, so the number one
 organisation may hold is capped.
 
-- **Managed** — `max_deferred_runs`, 1,000 by default, raisable for your organisation without
+- **Managed**: `max_deferred_runs`, 1,000 by default, raisable for your organisation without
   a deploy. Ask if your workload genuinely needs more.
-- **Self-hosted** — `AIRPIPE__MAX_DEFERRED_RUNS`, 100,000 by default. The database is yours;
+- **Self-hosted**: `AIRPIPE__MAX_DEFERRED_RUNS`, 100,000 by default. The database is yours;
   this is a runaway guard, not a commercial limit.
 
 At the ceiling a new suspension is **refused**, with an error saying so. It is not queued
-silently — a caller told `202` for a run that was never stored would wait for something that
+silently: a caller told `202` for a run that was never stored would wait for something that
 is never going to happen.
 
 Without it a long `delay` is **refused**, with an error saying so. It is deliberately not
@@ -256,18 +256,18 @@ that dies mid-resume returns the work instead of losing it.
 
 A managed organisation has no database of its own to query, so the same two answers are a
 screen instead. **Waiting Runs**, under the organisation menu in the app, lists what is
-parked — config, interface, when it comes due, how many attempts it has already made — and
+parked (config, interface, when it comes due, how many attempts it has already made) and
 cancels a run that should not resume. The list is scoped to your organisation and paginated
 at 100 a page.
 
 Both are gated by the role scopes you already use for executions: `execution:list` to see the
 list, `execution:delete` to cancel. Cancelling deletes the parked run, so the rest of that
 workflow never happens and its callback token stops working. It does not undo the actions
-that already ran before the run parked — there is nothing to roll back to.
+that already ran before the run parked: there is nothing to roll back to.
 
 ## See also
 
-- The [Async Job Polling](/docs/examples/marketplace/async-job-polling) pack — the whole pattern, with a fake job API
+- The [Async Job Polling](/docs/examples/marketplace/async-job-polling) pack: the whole pattern, with a fake job API
   you can run against with no credentials.
-- [Scheduling](/docs/configuration/scheduling) — for work that starts on a clock rather than
+- [Scheduling](/docs/configuration/scheduling): for work that starts on a clock rather than
   continuing after a wait.

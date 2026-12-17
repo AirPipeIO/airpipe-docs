@@ -19,7 +19,7 @@ const FeatureList = [
     Icon: IconSparkles,
     to: "/docs/features/build-with-ai",
     description:
-      "Describe an API in plain English and get a validated, deployable config — or drive Air Pipe from your own AI client over MCP.",
+      "Describe an API in plain English and get a validated, deployable config, or drive Air Pipe from your own AI client over MCP.",
   },
   {
     title: "MCP tools",
@@ -33,7 +33,7 @@ const FeatureList = [
     Icon: IconFileText,
     to: "/docs/features/openapi",
     description:
-      "Flip on docs: true and get an OpenAPI 3.0 spec plus Swagger UI generated from your config — no annotations.",
+      "Flip on docs: true and get an OpenAPI 3.0 spec plus Swagger UI generated from your config, with no annotations.",
   },
   {
     title: "Metrics",
@@ -54,7 +54,7 @@ const FeatureList = [
     Icon: IconDatabase,
     to: "/docs/configuration/state",
     description:
-      "Persistent key/value for cursors, dedupe sets and counters — read inline with a|state::key|.",
+      "Persistent key/value for cursors, dedupe sets and counters, read inline with a|state::key|.",
   },
   {
     title: "Scheduling",
@@ -96,7 +96,7 @@ export default function HomepageFeatures() {
           Everything ships built in
         </Heading>
         <p className={styles.sectionSubtitle}>
-          Air Pipe turns a single config into a running API — with the platform
+          Air Pipe turns a single config into a running API, with the platform
           features you'd otherwise wire up yourself.
         </p>
         <div className="row">

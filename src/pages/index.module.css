@@ -1,4 +1,4 @@
-/* Homepage — dark, aligned to the marketing site (web-airpipe-react). */
+/* Homepage: dark, aligned to the marketing site (web-airpipe-react). */
 
 .heroBanner {
   padding: 5.5rem 0 2rem;
@@ -31,7 +31,7 @@
   color: #a6a7ab;
 }
 
-/* Secondary observability proof line — kept per the GTM lock but demoted:
+/* Secondary observability proof line, kept per the GTM lock but demoted:
    smaller and lower-contrast than the pitch line so it reads as proof, not
    headline (mirrors the marketing hero's .subproof). */
 .heroProof {
@@ -89,7 +89,7 @@
   font-size: 1.05rem;
 }
 
-/* "What you can build" strip — subtle alternate surface for rhythm. */
+/* "What you can build" strip: subtle alternate surface for rhythm. */
 .buildSection {
   padding: 4rem 0;
   background: #171819;

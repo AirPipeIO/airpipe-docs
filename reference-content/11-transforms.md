@@ -1,5 +1,5 @@
 Transforms reshape an action's data after it is fetched. Declare a
-`post_transforms:` block — an **array of transform functions** applied in order.
+`post_transforms:` block, an **array of transform functions** applied in order.
 
 ```yml
 actions:

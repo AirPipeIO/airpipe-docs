@@ -15,10 +15,10 @@ it as a module and reference it with the `a|module::<handle>|` marker.
 
 Modules solve two problems:
 
-- **Duplication** — the same `global.databases` block (or the same auth
+- **Duplication**: the same `global.databases` block (or the same auth
   assertion) repeated across dozens of configs. Change it once, everywhere
   updates.
-- **Collisions** — two configs that each define a connection named `main` but
+- **Collisions**: two configs that each define a connection named `main` but
   pointing at *different* databases. With modules, the local name is decoupled
   from the module, so there is no ambiguity.
 
@@ -30,7 +30,7 @@ Modules solve two problems:
 ## What a module is
 
 A module is a single **typed** fragment of a config. Each module has one **type**
-— the config struct it represents — and a **spec** (the fragment itself). The
+(the config struct it represents) and a **spec** (the fragment itself). The
 type determines where the module can be referenced and how its spec is
 validated.
 
@@ -43,7 +43,7 @@ validated.
 
 > Each module is **one object** at **one slot**. That keeps the model uniform:
 > a module is always "this typed thing, spliced in here". An `Action` module is
-> the same idea — it's spliced as a **list item** rather than a map value.
+> the same idea: it's spliced as a **list item** rather than a map value.
 
 ### Example specs
 
@@ -83,7 +83,7 @@ tests:
 ```
 
 An `Action` module (one action). It splices in verbatim, so it can reference
-sibling actions by name — as long as the consuming config defines them:
+sibling actions by name, as long as the consuming config defines them:
 
 ```yml
 name: CheckOrgAccess
@@ -116,7 +116,7 @@ rate_limit:
 ## Referencing a module
 
 Reference a module by placing the `a|module::<handle>|` marker where that type
-belongs. The whole value is the marker — the engine splices the module's spec in
+belongs. The whole value is the marker: the engine splices the module's spec in
 at that point.
 
 ```yml
@@ -131,7 +131,7 @@ interfaces:
     assert: a|module::standard-jwt|    # an Assert (auth) module
     network: a|module::org-policy|     # a NetworkPolicy module
     actions:
-      - a|module::check-org-access|    # an Action module — spliced as a list item
+      - a|module::check-org-access|    # an Action module, spliced as a list item
       - name: InsertOrder
         database: main                 # use the connection by its LOCAL name
         query: "insert into orders ..."
@@ -139,7 +139,7 @@ interfaces:
 
 In the visualizer, a config that references modules **unpacks** them: each
 referencing action shows the module's real content (its assertions, connection,
-driver) plus a violet chip naming the module — **hover a chip to preview the
+driver) plus a violet chip naming the module. **Hover a chip to preview the
 module's spec**:
 
 <ConfigDiagram
@@ -180,13 +180,13 @@ interfaces:
 />
 
 An `Action` module is referenced as a **list item** (`- a|module::<handle>|`), not
-as a map value — the marker in the list is replaced by the action. To reuse a
+as a map value: the marker in the list is replaced by the action. To reuse a
 multi‑step preamble, make each step its own `Action` module and list them in
 order.
 
 Notice that `main` (the **local name** you use in actions) is independent of
 `billing-db` (the **module handle**). Two different configs can both call their
-connection `main` while pointing at different modules — there is no collision,
+connection `main` while pointing at different modules: there is no collision,
 because the identity is the org‑unique handle, not the local name.
 
 ---
@@ -219,16 +219,16 @@ spec:
   pass: a|ap_var::billing_pass|
 ```
 
-- The **handle** is the file name (stem) — `billing-db.yml` → `billing-db`.
+- The **handle** is the file name (stem): `billing-db.yml` → `billing-db`.
   Handles must be unique across the `modules/` tree.
 - The `modules/` folder is loaded at startup and is **excluded** from normal
   config loading, so a module file is never mistaken for a config.
-- Versioning is whatever your config directory already uses (e.g. **git**) —
+- Versioning is whatever your config directory already uses (e.g. **git**):
   `git revert` rolls a module back.
 
 > `modules/` is a **reserved** folder name. Don't put full configs in it.
 
-An unknown handle fails loud at load — a config that references
+An unknown handle fails loud at load: a config that references
 `a|module::does-not-exist|` refuses to start, rather than silently doing the
 wrong thing.
 
@@ -241,14 +241,14 @@ In the managed (hosted) platform, modules are created and managed from the
 
 - **Create / edit** a module with a type picker and a spec editor. Selecting a
   type auto‑fills a valid starter example, and the spec is **validated against
-  the type's schema** on save — unknown fields are rejected.
+  the type's schema** on save: unknown fields are rejected.
 - Modules carry **revisions** and **staging / production** deployment pointers,
   exactly like configs. Deploy = point an environment at a revision; rollback =
   point it at an older one. Both are instant.
 - A module redeploy **propagates immediately** to every config that references
   it in that environment.
 
-The reference syntax (`a|module::<handle>|`) is **identical** to self‑hosted — a
+The reference syntax (`a|module::<handle>|`) is **identical** to self‑hosted: a
 config doesn't change between deployment modes. Only where the module's bytes
 live differs (a file vs. a stored revision).
 
@@ -267,7 +267,7 @@ just part of the config by the time it resolves.
   `global.variables` (variables are config‑local). If a module needs a value
   shared across many configs, use a managed variable instead.
 - `a|ap_var::NAME|` → resolves against the org's
-  [managed variables](/docs/configuration/managed-variables) (org‑scoped — define
+  [managed variables](/docs/configuration/managed-variables) (org‑scoped: define
   it once, use it from any config).
 - `a|secret::...|` → resolves from your secret store at request time.
 
@@ -276,14 +276,14 @@ just part of the config by the time it resolves.
 > runs, so it never lands in a stored module or a cache.
 
 Because `a|var::...|` is config‑local, prefer `a|ap_var::...|` for anything a
-shared module needs (like a connection password) — define it once at the org
+shared module needs (like a connection password). Define it once at the org
 level and every config that references the module picks it up.
 
 ---
 
 ## See also
 
-- [Databases](/docs/configuration/globals/databases) — the `Database` type
-- [Access control](/docs/configuration/access-control) — the `NetworkPolicy` type
-- [Interpolation](/docs/configuration/interpolation) — the `a|…|` markers
-- [Managed variables](/docs/configuration/managed-variables) — org‑scoped `ap_var`
+- [Databases](/docs/configuration/globals/databases): the `Database` type
+- [Access control](/docs/configuration/access-control): the `NetworkPolicy` type
+- [Interpolation](/docs/configuration/interpolation): the `a|…|` markers
+- [Managed variables](/docs/configuration/managed-variables): org‑scoped `ap_var`

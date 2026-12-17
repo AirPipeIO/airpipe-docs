@@ -1,4 +1,4 @@
-Send an email from an action. Delivery is over SMTP — configure it with an `smtp`
+Send an email from an action. Delivery is over SMTP; configure it with an `smtp`
 block, then set `from`, `to` (plus optional `cc`, `bcc`, `reply_to`), `subject`,
 and an `html` or `text` body.
 

@@ -8,7 +8,7 @@ displayed_sidebar: featuresSidebar
 
 Retrieval-augmented generation needs three things: something that turns text into a vector,
 somewhere to keep the vectors, and a query that finds the nearest ones. Air Pipe has no
-dedicated vector action, and does not need one — an embedding is an HTTP call, and a vector
+dedicated vector action, and does not need one: an embedding is an HTTP call, and a vector
 is a column. Both are things the engine already does.
 
 That matters more than it sounds. There is no vector-store abstraction to learn, no separate
@@ -46,7 +46,7 @@ parameter:
     - a|EmbedDoc::body.data[0].embedding|
 ```
 
-Search with pgvector's distance operators — `<=>` is cosine, `<->` is L2. Subtract cosine
+Search with pgvector's distance operators: `<=>` is cosine, `<->` is L2. Subtract cosine
 distance from 1 if you want a similarity score:
 
 ```yaml
@@ -70,7 +70,7 @@ the parameter is a JSON value and the operator has nothing to compare.
 ### Indexes
 
 Exact search is a sequential scan. That is correct, and fast enough into the tens of
-thousands of rows — start there. When you do add an approximate index, know what you are
+thousands of rows. Start there. When you do add an approximate index, know what you are
 trading:
 
 ```sql
@@ -79,7 +79,7 @@ CREATE INDEX ON rag_documents USING ivfflat (embedding vector_cosine_ops) WITH (
 
 An `ivfflat` index searches `probes` lists out of `lists` and returns whatever it finds
 there. With a small corpus and the default `probes = 1` it can return *nothing* while the
-rows sit in the table — the classic "my RAG demo finds no sources" bug. Raise `probes` for
+rows sit in the table, the classic "my RAG demo finds no sources" bug. Raise `probes` for
 recall, or leave the index off until the corpus justifies it.
 
 ## MongoDB Atlas
@@ -110,7 +110,7 @@ rather than in the query:
 ```
 
 The query embedding is a bare marker inside the JSON, not a quoted string. It resolves to a
-float array in place, so the pipeline Atlas receives is ordinary JSON — there is no parameter
+float array in place, so the pipeline Atlas receives is ordinary JSON: there is no parameter
 binding step and nothing to cast.
 
 ## Where the embedding comes from
@@ -130,18 +130,18 @@ Anywhere that speaks HTTP. There is no provider list to be on:
 ```
 
 Use the same model to store and to search. Embeddings from different models are not
-comparable, and the failure is silent — you get results, they are just meaningless.
+comparable, and the failure is silent: you get results, they are just meaningless.
 
 ## Working examples
 
 Two marketplace packs are the whole pattern end to end, including ingestion, retrieval and
 the answer step:
 
-- [RAG Chatbot](/docs/examples/marketplace/rag-chatbot) — Postgres and pgvector, self-contained.
-- [MongoDB Atlas Vector RAG](/docs/examples/marketplace/mongodb-atlas-vector-search-rag) — the
+- [RAG Chatbot](/docs/examples/marketplace/rag-chatbot): Postgres and pgvector, self-contained.
+- [MongoDB Atlas Vector RAG](/docs/examples/marketplace/mongodb-atlas-vector-search-rag): the
   same shape on Atlas.
 
 ## See also
 
-- [Databases](/docs/features/databases) — connections, parameters and drivers.
-- [Build with AI](/docs/features/build-with-ai) — generating configs, and Air Pipe as an MCP server.
+- [Databases](/docs/features/databases): connections, parameters and drivers.
+- [Build with AI](/docs/features/build-with-ai): generating configs, and Air Pipe as an MCP server.

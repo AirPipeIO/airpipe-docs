@@ -10,7 +10,7 @@ Air Pipe is a single static binary, so one replica on one node is a perfectly
 good deployment. This page is about the other case: **more than one node**.
 
 That is where a deployment stops being "the same thing, times three" and starts
-having behaviour of its own — a scheduled job that must fire once and not once
+having behaviour of its own: a scheduled job that must fire once and not once
 per replica, a WebSocket publish that has to reach subscribers connected to a
 different pod, a set of members that changes under you, and state that cannot
 live in one process's memory.
@@ -49,7 +49,7 @@ AIRPIPE__CLUSTERED=true
 ```
 
 One declaration, on every pod. Several subsystems behave differently once an
-agent has peers, and this is what tells them — rather than making you configure
+agent has peers, and this is what tells them, rather than making you configure
 that fact separately in each place, and fail quietly, and differently, wherever
 you forget.
 
@@ -67,7 +67,7 @@ can be answered.
 
 **It cannot be inferred**, which is why it must be set. Replica count is
 invisible from inside a container, and every setting that hints at clustering is
-legitimate on a single node too — a lone agent may well use Postgres for
+legitimate on a single node too: a lone agent may well use Postgres for
 scheduler run history.
 
 ## Quick start
@@ -114,7 +114,7 @@ spec:
           image: airpipeio/agent:latest
           args: [server, --address, 0.0.0.0, --port, "4111", --config-dir, /app/configs]
           env:
-            # POD_IP must come first — the mesh self-address below interpolates
+            # POD_IP must come first: the mesh self-address below interpolates
             # it, and Kubernetes only expands $(VAR) against earlier entries.
             - name: POD_IP
               valueFrom: { fieldRef: { fieldPath: status.podIP } }
@@ -142,7 +142,7 @@ spec:
               value: "$(POD_IP):4111"
 
             # /metrics defaults to loopback, which inside a pod means nothing can
-            # scrape it. It is unauthenticated — restrict it at the network layer.
+            # scrape it. It is unauthenticated: restrict it at the network layer.
             - name: AIRPIPE__METRICS_BIND
               value: "0.0.0.0:9090"
           livenessProbe:
@@ -178,7 +178,7 @@ name the file with `AIRPIPE_API_KEY_FILE`, in place of the `AIRPIPE_API_KEY` ent
 | `/readyz` | Configs are loaded; 503 until then, and while the pod drains | Readiness |
 
 `/livez` deliberately ignores dependencies. If it failed because Postgres was
-down, a database blip would become a cluster-wide restart loop — restarting a
+down, a database blip would become a cluster-wide restart loop: restarting a
 pod does not fix a database.
 
 `/readyz` returning 503 before configs load is what makes a rollout safe: a pod
@@ -196,7 +196,7 @@ every replica consumes request units continuously. `/livez` and `/readyz` are
 reserved paths and are never billed.
 
 There is no `/healthz` alias. If you have monitoring pointed at that name,
-repoint it — it will not 404 harmlessly, it will be counted as a request.
+repoint it: it will not 404 harmlessly, it will be counted as a request.
 
 ## Services
 
@@ -212,7 +212,7 @@ spec:
   ports:
     - { name: http, port: 4111, targetPort: 4111 }
 ---
-# Headless — this is what makes peer discovery work.
+# Headless: this is what makes peer discovery work.
 apiVersion: v1
 kind: Service
 metadata:
@@ -230,12 +230,12 @@ the full membership of the cluster and refresh it in the background. Scale the
 Deployment and the peer list follows on its own.
 
 That is also why this is a **Deployment and not a StatefulSet**: nothing here
-holds local state worth a stable identity, so replicas are free to come and go —
+holds local state worth a stable identity, so replicas are free to come and go,
 which is what makes the HorizontalPodAutoscaler safe to use.
 
 :::caution sessionAffinity
 Leave it as `None` unless you specifically want it. `ClientIP` pins a source IP
-to one pod for the affinity window — in testing, 12 requests from one client all
+to one pod for the affinity window: in testing, 12 requests from one client all
 landed on the same pod. It is the right choice only when long-lived
 MQTT/WebSocket connections dominate and you want reconnects to find their broker
 session.
@@ -250,7 +250,7 @@ line. Coordination happens through Postgres: with `AIRPIPE__DATABASE_URL`
 set, nodes race for a durable claim on `(config, interface, minute)` and exactly
 one wins.
 
-Without it, **every node runs every tick** — three replicas, three invoice
+Without it, **every node runs every tick**: three replicas, three invoice
 emails.
 
 With `AIRPIPE__CLUSTERED=true`, a node that cannot reach that database retries
@@ -262,7 +262,7 @@ The strictness applies **only at startup**. Once running, a failed claim query
 makes the node *skip* that tick rather than run it, so a mid-life database blip
 can never cause a double-run.
 
-If you have used Quartz this will look familiar — a JDBCJobStore gives you
+If you have used Quartz this will look familiar: a JDBCJobStore gives you
 persistence, and `isClustered=true` is what makes several instances sharing those
 tables coordinate rather than all firing the same trigger.
 
@@ -276,7 +276,7 @@ subscribers.
 |---|---|
 | `AIRPIPE__WS_MESH_TOKEN` | Shared secret, identical on every pod. **The mesh is off when unset.** Peers verify it, so nothing else on the pod network can inject events. |
 | `AIRPIPE__WS_MESH_DNS` | The headless Service name. The peer list refreshes in the background, so it follows scaling. |
-| `AIRPIPE__WS_MESH_SELF` | This pod's own `address:port`. The DNS name resolves to *this* pod too — without a self value to exclude, a pod would publish to itself and double-deliver to its own subscribers. |
+| `AIRPIPE__WS_MESH_SELF` | This pod's own `address:port`. The DNS name resolves to *this* pod too; without a self value to exclude, a pod would publish to itself and double-deliver to its own subscribers. |
 
 Miss these and realtime does not fail; it just goes quiet across pods,
 delivering only to subscribers that happened to land on the pod handling the
@@ -291,7 +291,7 @@ entrypoint.
 
 ### 3. State cannot live in one process
 
-State is durable key/value — polling cursors, dedupe sets, idempotency keys,
+State is durable key/value: polling cursors, dedupe sets, idempotency keys,
 counters. It uses the same `AIRPIPE__DATABASE_URL` as above, so a clustered
 deployment that has named its database already has durable state. (Set
 `AIRPIPE__STATE_DATABASE_URL` only to keep state in a *different* database.)
@@ -306,7 +306,7 @@ second flag to remember.
 ## Discovering your own pods
 
 The [`discover` action](/docs/configuration/discovery) returns the live members
-of a service as an array, and `lookup:` fans actions out across them — so you
+of a service as an array, and `lookup:` fans actions out across them, so you
 stop hard-coding a list of addresses that is wrong the moment anything scales.
 
 ```yaml title="health-check every peer"
@@ -335,7 +335,7 @@ interfaces:
 In Kubernetes there are two backends worth knowing:
 
 - **`dns`**, above, pointed at the headless Service. No API access, no
-  credentials, no RBAC — reach for this first.
+  credentials, no RBAC. Reach for this first.
 - **`kubernetes`**, when you need label selectors or pod metadata (readiness,
   node, image, labels). It needs a ServiceAccount with `list` on pods:
 
@@ -358,7 +358,7 @@ rules:
     verbs: ["list"]
 ```
 
-`list` on pods, nothing else — no `watch`, no `get`, nothing on secrets or
+`list` on pods, nothing else: no `watch`, no `get`, nothing on secrets or
 configmaps. Discovering another namespace means creating a RoleBinding **in that
 namespace**, so each grant stays visible where it applies.
 
@@ -370,7 +370,7 @@ Full details of all four backends, filtering and caching are on the
 **Agent identity.** Self-hosted agents sign their usage reports with a per-agent
 keypair, generated on first run and kept on disk. A container has no persistent
 filesystem, so without help the agent enrols a **new identity on every pod
-start**. Nothing looks broken — enrollment succeeds, and only the persist step
+start**. Nothing looks broken: enrollment succeeds, and only the persist step
 fails. Set `AIRPIPE_STATE_DIR` to a writable path, and for production supply a
 pre-enrolled identity via `AIRPIPE_AGENT_UUID` and `AIRPIPE_AGENT_KEY`, which is
 the documented approach for container runtimes. Without one, each pod is listed at
@@ -386,14 +386,14 @@ shared identity.
 
 **NetworkPolicy is default-deny.** Once any policy selects your pods, every
 ingress port it does not explicitly allow is dropped. Keep the metrics rule and
-the application-port rule in **one** policy — split across two, deleting either
+the application-port rule in **one** policy: split across two, deleting either
 one leaves the other blackholing the service. And NodePort/LoadBalancer traffic
 is SNAT'd by the node, so it matches no `namespaceSelector`: a policy that only
 allows named namespaces drops all external traffic.
 
 **Keep `/internal/*` off the internet.** Those are the mesh routes and they share
 the API port. They are token-gated, but restrict them at the network layer too.
-Refuse the path at your proxy rather than rewriting it — a rewrite still reaches
+Refuse the path at your proxy rather than rewriting it: a rewrite still reaches
 the request pipeline and is metered.
 
 **Postgres major versions.** Postgres refuses to start against a data directory
@@ -430,5 +430,5 @@ docker compose up -d --scale airpipe=3
 
 If you put a proxy in front, make sure it re-resolves the service name. Caddy's
 `reverse_proxy airpipe:4111` resolves once and treats the result as a *single*
-upstream, so every request lands on the same container — use `dynamic a`
+upstream, so every request lands on the same container; use `dynamic a`
 upstreams instead.

@@ -99,7 +99,7 @@ const si = (icon) => ({ icon, label: icon.title });
 // Helper: Tabler entry with explicit label
 const tb = (icon, label) => ({ icon, label });
 
-// ─── Brand / service keyword map — SI icons (most recognisable) ────────────────
+// ─── Brand / service keyword map: SI icons (most recognisable) ────────────────
 
 const SI_MAP = {
   // Databases
@@ -233,7 +233,7 @@ const SI_MAP = {
   twitter: si(siX), x: si(siX),
 };
 
-// ─── Tabler fallbacks — brands not in SI + generic concepts ───────────────────
+// ─── Tabler fallbacks: brands not in SI + generic concepts ───────────────────
 
 const TABLER_MAP = {
   // Brands missing from this SI version

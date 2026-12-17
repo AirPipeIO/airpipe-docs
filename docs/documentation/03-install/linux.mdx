@@ -73,15 +73,15 @@ Sign in once with `./airpipe login`, and the engine finds its key from then on w
 
 ### Download directly, without piping to a shell
 
-If you would rather not pipe a script into `sudo bash` — or your environment
-does not allow it — fetch the binary yourself. Every release publishes a
+If you would rather not pipe a script into `sudo bash`, or your environment
+does not allow it, fetch the binary yourself. Every release publishes a
 SHA-256 next to it so you can verify what you downloaded before running it.
 
 ```sh
   # Resolve the current version
   VERSION=$(curl -sf https://download.airpipe.io/latest.version)
 
-  # x86_64 — for ARM machines use aarch64 instead
+  # x86_64; for ARM machines use aarch64 instead
   BASE="https://download.airpipe.io/${VERSION}/linux/x86_64"
 
   curl -fLO "${BASE}/airpipe"
@@ -92,7 +92,7 @@ SHA-256 next to it so you can verify what you downloaded before running it.
 ```
 
 Only run the binary once the checksum reports `OK`. If it does not match, the
-download is incomplete or has been tampered with — delete it and fetch again.
+download is incomplete or has been tampered with: delete it and fetch again.
 
 Sign in once, then start it:
 
