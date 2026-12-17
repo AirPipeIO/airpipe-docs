@@ -84,13 +84,16 @@ A WebSocket `value` of `null` means no limit (`AIRPIPE__WS_MAX_CONN_PER_ORG=0`).
 ## Changing configs while the engine runs {#reload}
 
 A self-hosted engine watches its `--config-dir`, with its subfolders. A file that is saved, added, renamed
-or deleted is picked up within a fraction of a second, without a restart and without a moment in which a
-route is missing. Requests that are already running finish on the config they started with.
+or deleted is picked up without a restart and without a moment in which a route is missing: usually within
+a fraction of a second, and after two to three seconds at the latest when the system does not report the
+change. Requests that are already running finish on the config they started with.
 
 - **A save that does not parse** changes nothing: the engine logs the error and keeps the config that was
   running.
 - **Deploying a whole directory** works too: `mv` the new one in its place, or point a link at the next
-  release. The new content is served at once, and edits in it are followed after up to two seconds.
+  release.
+- **Links** to files and folders outside the directory are followed, and edits behind them are picked up
+  like the others.
 - **While the directory is missing** its configs stay in service.
 - **Kubernetes**: an updated ConfigMap is picked up when the kubelet writes it to the pod, which takes up
   to a minute or so.
