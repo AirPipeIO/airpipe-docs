@@ -76,23 +76,81 @@ every socket as your own backend.
 ## Open / public {#public}
 
 `public: true` lets a client connect with **no credential at all**, the Ably/Pusher "public channel"
-model. Such a socket may subscribe; publishing stays with your backend (the org API key or a
-`ws_publish` action). Safe on shared infra: the [per-org abuse floors](/docs/features/realtime/limits) still bound a
-public interface, and (managed) the connection stays scoped to your org.
+model. On Air Pipe Cloud such a socket may only subscribe, inside your org; publishing stays with your
+backend (the org API key or a `ws_publish` action). A self-hosted engine treats every socket as your own
+backend, so there a visitor can publish too. The [per-org limits](/docs/features/realtime/limits) bound
+a public interface in both.
 
 ```yml
-feed:
-  ws: "on"
-  public: true
-  actions:
-    - name: Ping
-      input: a|body|
+name: Scores
+interfaces:
+  feed:
+    ws: "on"
+    public: true
+    actions:
+      - name: Ping
+        input: a|body|
+
+  push-score:                      # your backend calls this; every open page gets the update
+    output: http
+    method: POST
+    actions:
+      - name: OnlyMyBackend
+        input: a|headers|
+        hide_data_on_success: true
+        assert:
+          http_code_on_error: 401
+          tests:
+            - value: x-push-key
+              is_not_empty: true
+              is_equal_to: a|ap_var::PUSH_KEY|
+      - name: Push
+        run_when_succeeded: [OnlyMyBackend]
+        ws_publish:
+          channels: a|body::channel|
+          data: a|body|
 ```
 
-**Public MQTT** works the same way: an anonymous MQTT client (no password) may pub/sub **only** to
-`public: true` interfaces, never a private topic (enforced fail-closed at subscribe and publish). On
-managed hosts pass `username = <ORG_UUID>` with no password so the stream is scoped + accounted to your
-org; pure self-hosted allows fully anonymous (single-tenant, like EMQX `allow_anonymous`).
+`PUSH_KEY` is a [variable](/docs/configuration/managed-variables) you set, and your backend sends it in the
+`x-push-key` header. Without that check anyone could push to your pages.
+
+Live updates on a web page, with nothing secret in the browser:
+
+```html
+<script>
+  const ws = new WebSocket("wss://api.airpipe.io/ws/<ORG_UUID>/production/feed");
+  ws.onopen = () => ws.send(JSON.stringify({ ap_subscribe: "scores/+" }));
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.ap_channel) console.log(msg.ap_channel, msg.data);
+  };
+</script>
+```
+
+`scores/+` covers `scores/game-1`, `scores/game-2` and so on. A single channel such as `scores/game-1`
+works too.
+
+Each open page holds one connection, which counts towards your plan's
+[`max_ws_connections`](/docs/features/realtime/limits#refusals). A page over the limit gets a `429` when it
+connects, so pick a plan that fits your busiest moment and have the page retry after a pause.
+
+:::caution A public socket can read every channel
+A socket on a `public: true` interface may subscribe to any channel your org publishes in that
+environment, not only the ones meant for the page. If some of your channels are private, leave `public`
+off and have the page send a short-lived token with a [`subscribe_authorizer`](#channel-access) instead.
+:::
+
+### Public MQTT {#public-mqtt}
+
+An MQTT client with no password may subscribe and publish **only** to the topics of `public: true`
+interfaces. Any other topic is refused. On Air Pipe Cloud pass `username = <ORG_UUID>` and no password,
+so the connection belongs to your org. Subscribe to the topic by its full name, for example
+`production/scores/live`: a client without a login gets no wildcards.
+
+A self-hosted engine lets clients in without a login and lets them use any topic, like EMQX
+`allow_anonymous`. Protect private topics there with a
+[`subscribe_authorizer`](/docs/features/realtime/mqtt#subscribe-authorization), or set
+`AP_MQTT_ORG_NAMESPACING=1` to limit clients without a login to public interfaces, as on Air Pipe Cloud.
 
 ## Air Pipe issues the token {#issued}
 

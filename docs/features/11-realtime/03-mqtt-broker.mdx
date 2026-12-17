@@ -85,11 +85,85 @@ to a `processed` stream):
     retain: false            # literal, or an a|…| marker
 ```
 
-## Subscribe authorization
+## Public feeds
 
-Gate who may subscribe to an interface's topics with `subscribe_authorizer`, a sibling interface run
-with the requested topic as `a|body::channel|`; a non-2xx result drops the SUBSCRIBE (no subscription).
-See [Auth](/docs/features/realtime/realtime-auth).
+Mark an interface `public: true` and visitors may subscribe to its topics without a login, for example
+from a web page that shows live updates. See
+[Auth → Public/anonymous](/docs/features/realtime/realtime-auth#public-mqtt).
+
+## Protect topics {#subscribe-authorization}
+
+A client that has logged in may subscribe to any topic in your organisation. To decide who reads an
+interface's topics, name another interface of the same config as its `subscribe_authorizer`:
+
+```yml
+name: Devices
+interfaces:
+  commands:
+    mqtt: "set"
+    subscribe_authorizer: authorize-commands
+    actions:
+      - name: Audit
+        input: a|body|
+
+  authorize-commands:              # run on SUBSCRIBE, not an HTTP route
+    actions:
+      - name: Check
+        input: a|body|
+        assert:
+          http_code_on_error: 403
+          tests:
+            - value: channel
+              is_in: [production/commands/set, production/commands/status]
+```
+
+This protects every topic under `production/commands/` and `staging/commands/`. The authorizer runs when
+a client subscribes, with the topic as `a|body::channel|`. A 2xx result allows it and anything else
+refuses it. Messages are not checked one by one, so an authorizer adds nothing to delivery time.
+
+### Wildcards
+
+A wildcard is checked as well. It asks the authorizer of every protected interface it can reach, and
+all of them have to allow it:
+
+| Subscribing to | Whose authorizer runs | `a\|body::channel\|` |
+|---|---|---|
+| `production/commands/set` | That of `commands` | `production/commands/set` |
+| `production/commands/#` | That of `commands` | `production/commands/#` |
+| `production/+/set` | That of every protected interface | `production/+/set` |
+| `#` | That of every protected interface | `#` |
+| `production/telemetry/#` (not protected) | None, it is allowed | |
+| `room/chat` (no interface) | None, it is allowed | |
+
+With the config above, `production/commands/#` and `#` are refused, because the list does not name them.
+
+- **List what is allowed.** An authorizer that only rules out certain topics lets through a wildcard that
+  covers them.
+- **Subscribe to what you need.** A dashboard that subscribes to `#` is refused once any interface is
+  protected. Subscribe it to the open interfaces by name, such as `production/telemetry/#`.
+- **On a self-hosted engine, start protected topics with `production/` or `staging/`.** Other wildcards,
+  such as `home/#` or `home/+/temperature`, are ordinary topics and stay open.
+- **A shared subscription** (`$share/<group>/<topic>`, on a self-hosted engine) is checked like its
+  `<topic>`.
+
+### What the client gets
+
+Each topic in a SUBSCRIBE gets its own answer in the SUBACK, so one refused topic does not hold back
+the others:
+
+| MQTT 5 | MQTT 3.1.1 | Meaning |
+|---|---|---|
+| `0x00` to `0x02` | `0x00` to `0x02` | Subscribed, with this QoS |
+| `0x87` Not authorized | `0x80` | The authorizer refused it, or a client without a login asked for a topic that is not public |
+| `0x83` Implementation specific error | `0x80` | The topic is protected and could not be checked: its config could not be read, or the authorizer took longer than 5 seconds. Try again later |
+| `0x97` Quota exceeded | `0x80` | The connection would hold more subscriptions than its [limit](/docs/features/realtime/limits#refusals) |
+
+On Air Pipe Cloud a newly deployed authorizer applies to new subscriptions within 10 seconds.
+Subscriptions a client already holds stay until it unsubscribes or disconnects.
+
+:::note Self-hosted
+This section describes engine 3.34.2 and later. Update older engines before you rely on an authorizer.
+:::
 
 > Targets MQTT-over-WebSocket clients (MQTT.js, `paho` with `transport="websockets"`, the HiveMQ web
 > client, most modern SDKs).

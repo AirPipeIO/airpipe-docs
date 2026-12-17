@@ -35,7 +35,7 @@ adding `output: http` to serve the same interface over HTTP too.
 
 | Frame | Effect |
 |---|---|
-| `{"ap_subscribe": "room:42"}` or `{"ap_subscribe": ["a","b"]}` | Subscribe. Wildcards: `room:+` (one level), `room:#` (all). Reply: `{"ap_subscribed":[…]}` |
+| `{"ap_subscribe": "room:42"}` or `{"ap_subscribe": ["a","b"]}` | Subscribe. Wildcards work on names with `/`: `room/+` (one level), `room/#` (all below), `#` (every channel). Reply: `{"ap_subscribed":[…]}` |
 | `{"ap_subscribe": ["room:42"], "history": 20}` | Subscribe **and** replay the last 20 messages (see [History](#history)) |
 | `{"ap_unsubscribe": "room:42"}` | Unsubscribe |
 | `{"ap_publish": {"channels":["room:42"], "data":{…}, "retain": true}}` | Publish. `retain: true` stores it as the channel's last value for future subscribers. Reply: `{"ap_published":[…], "delivered": N}` |
