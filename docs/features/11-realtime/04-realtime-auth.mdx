@@ -12,7 +12,7 @@ a browser.
 
 | Mode | How | Use when |
 |---|---|---|
-| **[Open / public](#public)** | `public: true` on the interface, no credential | Non-sensitive public feeds (scores, status, prices) |
+| **[Open / public](#public)** | `public` on the interface, no credential | Non-sensitive public feeds (scores, status, prices), and what visitors may send (votes, reactions) |
 | **[Air Pipe issues the token](#issued)** | Users log in through an Air Pipe interface; `add_jwt` mints a JWT | You have no identity provider |
 | **[Your JWT: shared secret](#hs256)** | Client sends its JWT; verified with `is_valid_jwt` (HS256) | You have a backend, no IdP |
 | **[Your JWT: JWKS](#jwks)** | Verified against your IdP's JWKS (RS256/ES256) | You already have Auth0/Cognito/etc. |
@@ -33,8 +33,10 @@ gated by `subscribe_authorizer`, so the ACL is *your* pipeline logic on *your* c
 | Socket | No `subscribe_authorizer` | With a `subscribe_authorizer` |
 |---|---|---|
 | **Backend** (org API key) | Any channel in the org | Publish and presence list: any channel. Subscribe and presence enter: what the authorizer allows |
-| **End user** (a token) | Nothing | What the authorizer allows |
-| **Anyone** on a `public: true` interface | Subscribe only | What the authorizer allows (it needs a token, so a socket without one gets nothing) |
+| **Anyone else**, with a token or without | What [`public`](#public) opens. Without `public`: nothing | What the lists of `public` name, and for every other channel what the authorizer allows (it needs a token) |
+
+A channel that nobody opened stays closed, on Air Pipe Cloud and on a self-hosted engine alike. On a
+self-hosted engine the backend is whoever holds the engine's own API key.
 
 The authorizer runs once for each channel a socket subscribes to, publishes to, enters or lists, with
 the socket's token as `a|headers::airpipe-jwt|` and this body:
@@ -70,16 +72,50 @@ authorize-channel:
 ```
 
 A refused operation answers `{"ap_error": "subscribe denied" | "publish denied" | "presence denied", …}`
-and nothing reaches the channel. This applies on managed (hosted) orgs; a self-hosted engine treats
-every socket as your own backend.
+and nothing reaches the channel.
+
+The `connect` question is asked on Air Pipe Cloud. A self-hosted engine lets any socket open and run the
+interface, as it does for its HTTP routes, and asks the authorizer for each channel.
 
 ## Open / public {#public}
 
-`public: true` lets a client connect with **no credential at all**, the Ably/Pusher "public channel"
-model. On Air Pipe Cloud such a socket may only subscribe, inside your org; publishing stays with your
-backend (the org API key or a `ws_publish` action). A self-hosted engine treats every socket as your own
-backend, so there a visitor can publish too. The [per-org limits](/docs/features/realtime/limits) bound
-a public interface in both.
+`public` says what somebody with **no credential at all** may do on an interface. It is the same for
+WebSocket and MQTT, on Air Pipe Cloud and on a self-hosted engine:
+
+| `public` | Visitors read | Visitors publish |
+|---|---|---|
+| not set, or `false` | Nothing | Nothing |
+| `true` | Every channel | Nothing |
+| `{ subscribe: [...], publish: [...] }` | The channels under `subscribe` | The channels under `publish` |
+
+```yml
+interfaces:
+  feed:
+    ws: "on"
+    public:
+      subscribe: ["scores/+", "news"]   # + is one level, # is all that follows
+      publish: ["votes"]
+    actions:
+      - name: Ping
+        input: a|body|
+```
+
+With these lists a visitor may subscribe to `news`, `scores/game-1` or `scores/+`, and not to `#` or
+`orders`: a wildcard is allowed when everything it covers is on the list. Your backend still publishes
+to any channel, with the org API key or a `ws_publish` action.
+
+- **Next to a `subscribe_authorizer`** the lists are open to everybody, and the authorizer decides on
+  all other channels. With `public: true` it decides on every channel.
+- **[Presence](/docs/features/realtime/websocket#presence)** tells everybody on a channel who is there,
+  so it always needs an authorizer or the API key.
+- **The [per-org limits](/docs/features/realtime/limits)** bound a public interface too.
+
+:::note Self-hosted
+The lists, and this default on a self-hosted engine, need engine 3.35.0 or later. An older engine stops
+at the start with an error that names the interface when it finds a list.
+:::
+
+### Live updates on a web page {#live-updates}
 
 ```yml
 name: Scores
@@ -134,23 +170,42 @@ Each open page holds one connection, which counts towards your plan's
 [`max_ws_connections`](/docs/features/realtime/limits#refusals). A page over the limit gets a `429` when it
 connects, so pick a plan that fits your busiest moment and have the page retry after a pause.
 
-:::caution A public socket can read every channel
-A socket on a `public: true` interface may subscribe to any channel your org publishes in that
-environment, not only the ones meant for the page. If some of your channels are private, leave `public`
-off and have the page send a short-lived token with a [`subscribe_authorizer`](#channel-access) instead.
+:::caution `public: true` opens every channel for reading
+WebSocket channels belong to your org and not to one interface. On a `public: true` interface a visitor
+may subscribe to any channel your org publishes in that environment, also one meant for another page. If
+some of your channels are private, list the public ones under `subscribe` instead.
 :::
 
 ### Public MQTT {#public-mqtt}
 
-An MQTT client with no password may subscribe and publish **only** to the topics of `public: true`
-interfaces. Any other topic is refused. On Air Pipe Cloud pass `username = <ORG_UUID>` and no password,
-so the connection belongs to your org. Subscribe to the topic by its full name, for example
-`production/scores/live`: a client without a login gets no wildcards.
+On an MQTT interface `public` opens the topics under `<environment>/<interface>/`, and the lists name
+the part after that, as `mqtt:` does:
 
-A self-hosted engine lets clients in without a login and lets them use any topic, like EMQX
-`allow_anonymous`. Protect private topics there with a
-[`subscribe_authorizer`](/docs/features/realtime/mqtt#subscribe-authorization), or set
-`AP_MQTT_ORG_NAMESPACING=1` to limit clients without a login to public interfaces, as on Air Pipe Cloud.
+```yml
+name: Scoreboard
+interfaces:
+  scores:
+    mqtt: "live"
+    public:
+      subscribe: ["live", "game/+"]     # production/scores/live, production/scores/game/7
+      publish: ["votes"]                # production/scores/votes
+    actions:
+      - name: Echo
+        input: a|body|
+```
+
+The visitor passes `username = <ORG_UUID>` and no password, and names the environment and the interface
+in full: `production/scores/live` or `production/scores/game/+`, not `production/+/live`. Any other topic
+is refused, also as a last will.
+
+**On a self-hosted engine** MQTT clients have no login of their own, so a topic that no config speaks of
+stays open to every client that can reach the port. An interface that sets `public`, also to `false`, has
+the rules above, and a [`subscribe_authorizer`](/docs/features/realtime/mqtt#subscribe-authorization)
+decides who may read. Two ways to close the rest:
+
+- Set `AP_MQTT_ORG_NAMESPACING=1`. Clients without the engine's API key then get what `public` opens and
+  nothing else, as on Air Pipe Cloud.
+- Keep the MQTT ports off the public network.
 
 ## Air Pipe issues the token {#issued}
 

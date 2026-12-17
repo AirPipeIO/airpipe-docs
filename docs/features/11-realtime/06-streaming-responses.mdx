@@ -13,9 +13,11 @@ as it arrives, so a UI can render tokens while the action is still running.
 ```yml
 name: ChatApp
 interfaces:
-  # Subscribers attach here.
+  # Subscribers attach here. `public: true` lets a browser read any channel it can name, so use a
+  # long random session_id, or a subscribe_authorizer when your users log in.
   live:
     ws: "on"
+    public: true
     actions:
       - name: Echo
         input: a|body|

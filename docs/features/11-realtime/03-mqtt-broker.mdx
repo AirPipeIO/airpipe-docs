@@ -25,6 +25,12 @@ const c = mqtt.connect("wss://api.airpipe.io/mqtt", { username: "<ORG_UUID>", pa
 
 (For open/no-auth streams see [Auth → Public/anonymous](/docs/features/realtime/realtime-auth#public).)
 
+Both MQTT 3.1.1 and MQTT 5 work here, and clients of the two versions share topics. A self-hosted engine
+also listens for plain MQTT over TCP on the ports `1883` and `1884`. Either port takes either version.
+
+A connection stays open for as long as the client keeps it: there is no maximum age. A client that goes
+silent for 1.5 times its keep-alive is disconnected, and its last will is published.
+
 A refused connection says why: MQTT 5 clients get a reason code and a reason string in the CONNACK,
 for example `connection limit reached: 5 connections per organization on this node`. See
 [When a limit is reached](/docs/features/realtime/limits#refusals).
@@ -32,9 +38,15 @@ for example `connection limit reached: 5 connections per organization on this no
 ## Broker features (no config needed)
 
 - **Wildcards**: subscribe `production/telemetry/+` (one level) or `production/#` (all).
-- **Retained**: publish with `retain: true`; a new/reconnecting subscriber gets the last value at once.
-- **QoS 0 / 1 / 2**: at-most-once / at-least-once / exactly-once.
-- **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will.
+- **Retained**: publish with `retain: true`; a subscriber gets the last value of each topic every time it
+  subscribes. An empty retained message clears the value.
+- **QoS 0 / 1 / 2**: at-most-once / at-least-once / exactly-once. A message arrives with the lower of the
+  QoS it was published with and the QoS of the subscription.
+- **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. When a client logs in again with
+  the same client ID, its earlier connection is closed and the new one takes over.
+- **MQTT 5**: user properties, content type, response topic and correlation data reach subscribers on
+  the same node as they were sent. Up to 32 topic aliases per connection.
+- **Size**: a packet from a client may have up to 64 KB, and a message from `mqtt_publish` up to 1 MB.
 
 ## Topics that run a pipeline
 
