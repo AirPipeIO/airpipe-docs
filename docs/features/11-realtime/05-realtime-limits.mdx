@@ -59,8 +59,8 @@ plan can only raise it. Self-hosted sets them through the environment.
 
 ## When a limit is reached {#refusals}
 
-A limit only ever refuses the operation that would go over it. Other connections, and other
-organisations, carry on as before. Each refusal says which limit was hit:
+A limit only ever holds back the connection and operation that would go over it. Other
+connections, and other organisations, carry on as before. Each refusal says which limit was hit:
 
 | Operation | What the client gets |
 |---|---|
@@ -76,7 +76,8 @@ organisations, carry on as before. Each refusal says which limit was hit:
 | MQTT SUBSCRIBE with a topic your [authorizer](/docs/features/realtime/mqtt#subscribe-authorization) refuses | That topic is not subscribed, the others are. Its code in the SUBACK is `0x87` (Not authorized) on MQTT 5, `0x80` on MQTT 3.1.1 |
 | MQTT SUBSCRIBE with a protected topic that could not be checked | That topic is not subscribed, the others are. `0x83` on MQTT 5, `0x80` on MQTT 3.1.1. Trying again later may work |
 | MQTT publish to a topic the client may not write to | It reaches nobody. With QoS 1 or 2 an MQTT 5 client gets `0x87` (Not authorized) in the PUBACK or PUBREC. MQTT 3.1.1 has no code for it: the message is acknowledged and dropped |
-| MQTT publish over `max_publish_rate`, or to a new topic over `max_topics` | Delivered to subscribers (a QoS 1 publisher still gets its PUBACK), but it does not run the pipeline or reach subscribers on other nodes |
+| MQTT publish over `max_publish_rate` | The client is slowed down to its rate: its next message is read when the rate allows it, and TCP holds the rest. Nothing is dropped. Each message reaches the subscribers on every node and runs its pipeline, and a QoS 1 or 2 publisher gets its acknowledgement once the message has gone through. What is sent to the client is not held back |
+| MQTT publish to a new topic over `max_topics` | Delivered to subscribers on the node the client is connected to (a QoS 1 publisher still gets its PUBACK), but it does not run the pipeline or reach subscribers on other nodes |
 | Retained publish over `max_retained` (WebSocket or MQTT) | Delivered live, with the retain flag removed |
 
 ## Billing (managed)

@@ -93,9 +93,10 @@ History depth is a per-org entitlement (`max_ws_history`); see [Limits](/docs/fe
 
 ## Delivery
 
-Ordered per channel; best-effort live delivery plus **retained-value recovery** and **history-rewind**
-so a (re)connecting client isn't left blank. Cross-node delivery is at-least-once within the mesh
-retry window. A slow consumer's outbound queue is bounded (drop-on-full), so one socket can't grow
-node memory without limit.
+Ordered per channel, on every node: the messages published to a channel on one node reach the
+subscribers on the others in the order they were published. Best-effort live delivery, plus
+**retained-value recovery** and **history-rewind** so a (re)connecting client isn't left blank.
+Cross-node delivery is at-least-once within the mesh retry window. A slow consumer's outbound
+queue is bounded (drop-on-full), so one socket can't grow node memory without limit.
 
 Next: **[MQTT broker →](/docs/features/realtime/mqtt)** · **[Auth →](/docs/features/realtime/realtime-auth)**

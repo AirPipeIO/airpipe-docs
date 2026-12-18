@@ -42,6 +42,10 @@ for example `connection limit reached: 5 connections per organization on this no
   subscribes. An empty retained message clears the value.
 - **QoS 0 / 1 / 2**: at-most-once / at-least-once / exactly-once. A message arrives with the lower of the
   QoS it was published with and the QoS of the subscription.
+- **Order**: the messages a client publishes to a topic reach each subscriber in the order they were
+  published, whichever node the subscriber is connected to. Nodes forward a topic's messages to each
+  other on one ordered lane, many to a request, without waiting for each to be answered, so keeping
+  the order adds at most a few milliseconds, and only under heavy load.
 - **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. When a client logs in again with
   the same client ID, its earlier connection is closed and the new one takes over. A last will reaches
   subscribers on every node, with its MQTT 5 properties, and a last will to an interface's topic runs
