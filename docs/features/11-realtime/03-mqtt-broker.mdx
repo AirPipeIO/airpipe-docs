@@ -44,7 +44,8 @@ for example `connection limit reached: 5 connections per organization on this no
   QoS it was published with and the QoS of the subscription.
 - **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. When a client logs in again with
   the same client ID, its earlier connection is closed and the new one takes over. A last will reaches
-  subscribers on every node, with its MQTT 5 properties.
+  subscribers on every node, with its MQTT 5 properties, and a last will to an interface's topic runs
+  its pipeline ([see below](#a-last-will-that-runs-a-pipeline)).
 - **MQTT 5**: user properties, content type, payload format, response topic and correlation data reach
   every subscriber, whichever node it is connected to. A subscription with No Local does not get the
   messages its own client publishes. Up to 32 topic aliases per connection.
@@ -52,9 +53,11 @@ for example `connection limit reached: 5 connections per organization on this no
   one client of the group, so that several workers split the messages between them. A message goes to a
   member on the node it was published on when there is one, and otherwise to a member on another node, in
   turn by how many members each node has. When a member leaves or a node stops, the messages go to the
-  members that are left. Groups are per organization: clients of one organization never share messages
-  with those of another. Delivery is at least once: in the second after members join a group on two
-  other nodes, a message can reach one member on each.
+  members that are left, on any node. A QoS 1 message that a member was sent and had not acknowledged
+  when it left goes to another member, and a QoS 2 message goes to no other member, as MQTT 5 requires.
+  Groups are per organization: clients of one organization never share messages with those of another.
+  Delivery is at least once: in the second after members join a group on two other nodes, a message can
+  reach one member on each.
 - **Size**: a packet from a client may have up to 64 KB, and a message from `mqtt_publish` up to 1 MB.
 
 ## Topics that run a pipeline
@@ -91,6 +94,33 @@ c.publish("production/telemetry/reading",
 Plain pub/sub between clients works on **any** topic; only interface-shaped topics additionally run a
 pipeline. MQTT publish is fire-and-forget: to see a pipeline's result, persist it or forward it
 (then read it back).
+
+### A last will that runs a pipeline
+
+A device can leave a last will on an interface's topic when it connects. If it drops without
+disconnecting (power loss, network loss, keep-alive timeout), the broker publishes the will and the
+pipeline runs once, on the node the device was connected to, with the will's payload as `a|body|`.
+It counts as one request, like a message the device publishes. A device that disconnects cleanly
+leaves no will, and nothing runs. Put the device's ID in the payload: the pipeline reads it from there.
+
+```yml
+name: Devices
+interfaces:
+  devices:
+    mqtt: "offline"          # production/devices/offline
+    actions:
+      - name: MarkOffline
+        input: a|body|       # { "device_id": "sensor-01" }
+```
+
+```js
+const c = mqtt.connect("wss://api.airpipe.io/mqtt", {
+  username: "<ORG_UUID>", password: "<API_KEY>", clientId: "sensor-01",
+  will: { topic: "production/devices/offline", payload: JSON.stringify({ device_id: "sensor-01" }), qos: 1 },
+});
+```
+
+The will's topic is checked when the device connects, like any topic it publishes to.
 
 ## Publishing from a pipeline
 
