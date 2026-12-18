@@ -43,9 +43,18 @@ for example `connection limit reached: 5 connections per organization on this no
 - **QoS 0 / 1 / 2**: at-most-once / at-least-once / exactly-once. A message arrives with the lower of the
   QoS it was published with and the QoS of the subscription.
 - **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. When a client logs in again with
-  the same client ID, its earlier connection is closed and the new one takes over.
-- **MQTT 5**: user properties, content type, response topic and correlation data reach subscribers on
-  the same node as they were sent. Up to 32 topic aliases per connection.
+  the same client ID, its earlier connection is closed and the new one takes over. A last will reaches
+  subscribers on every node, with its MQTT 5 properties.
+- **MQTT 5**: user properties, content type, payload format, response topic and correlation data reach
+  every subscriber, whichever node it is connected to. A subscription with No Local does not get the
+  messages its own client publishes. Up to 32 topic aliases per connection.
+- **Shared subscriptions**: subscribe to `$share/<group>/<topic>` and each message to `<topic>` goes to
+  one client of the group, so that several workers split the messages between them. A message goes to a
+  member on the node it was published on when there is one, and otherwise to a member on another node, in
+  turn by how many members each node has. When a member leaves or a node stops, the messages go to the
+  members that are left. Groups are per organization: clients of one organization never share messages
+  with those of another. Delivery is at least once: in the second after members join a group on two
+  other nodes, a message can reach one member on each.
 - **Size**: a packet from a client may have up to 64 KB, and a message from `mqtt_publish` up to 1 MB.
 
 ## Topics that run a pipeline
@@ -155,8 +164,8 @@ With the config above, `production/commands/#` and `#` are refused, because the 
   protected. Subscribe it to the open interfaces by name, such as `production/telemetry/#`.
 - **On a self-hosted engine, start protected topics with `production/` or `staging/`.** Other wildcards,
   such as `home/#` or `home/+/temperature`, are ordinary topics and stay open.
-- **A shared subscription** (`$share/<group>/<topic>`, on a self-hosted engine) is checked like its
-  `<topic>`.
+- **A shared subscription** (`$share/<group>/<topic>`) is checked like its `<topic>`, and is public
+  where its `<topic>` is.
 
 ### What the client gets
 
