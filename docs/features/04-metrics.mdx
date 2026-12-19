@@ -70,6 +70,60 @@ scrape_configs:
   `histogram_quantile`. Summaries from several engines can't be combined into
   one quantile, so chart them per engine.
 
+## Node capacity
+
+From 3.38.0 the engine reports how close it is to each of its own limits, and
+counts what it drops because one was reached. Alert on these to add a node, or
+to find a slow peer, before your users notice.
+
+| Metric | Type | Labels |
+|---|---|---|
+| `airpipe_capacity_used` | gauge | `limit` |
+| `airpipe_capacity_max` | gauge | `limit` |
+| `airpipe_capacity_peak_ratio` | gauge | `limit` |
+| `airpipe_dropped_total` | counter | `reason` |
+
+`airpipe_capacity_peak_ratio` is the highest use of the last 60 to 120 seconds,
+divided by the limit. A scrape every minute still sees a short burst.
+
+| `limit` | What it counts | Limit |
+|---|---|---|
+| `mesh_peer_bytes` | Bytes waiting to go to the busiest other node of a cluster | 32 MiB |
+| `mesh_lane_messages` | Messages waiting in the fullest lane to another node | 10,000 |
+| `mqtt_connections` | MQTT connections open | `AP_MQTT_MAX_CONNECTIONS` (100,000) |
+| `mqtt_router_queue` | Events waiting for the MQTT broker | 1,000 |
+| `mqtt_run_queue` | MQTT messages waiting to run their config | `AP_MQTT_CONSUMER_INTAKE_CAPACITY` (1,024) |
+| `ws_router_queue` | Events waiting for the WebSocket channel router | 1,000 |
+| `heavy_runs` | CPU-heavy steps running at once | Half the CPU cores |
+| `detached_runs` | `respond: early` runs at once | `AIRPIPE__MAX_DETACHED_RUNS_GLOBAL` (256) |
+
+A limit is listed once the part it belongs to is in use: the `mesh_*` ones on
+a node with peers, `heavy_runs` and `detached_runs` after the first such run.
+
+| `reason` | What was dropped |
+|---|---|
+| `mesh_peer_full`, `mesh_lane_full` | Messages for another node that took them slower than they came |
+| `mesh_too_old`, `mesh_gave_up` | Messages another node did not take within 10 seconds |
+| `mesh_no_answer` | Messages whose request to another node ended without an answer |
+| `ws_slow_subscriber` | Channel messages for a WebSocket subscriber whose queue was full (`AIRPIPE__WS_OUT_QUEUE`, 256) |
+| `broker_slow_subscriber` | Messages an MQTT or WebSocket subscriber read so slowly that the broker went on past them |
+| `mqtt_over_connections` | MQTT connections closed at once, more than a tenth (at least 100) past the connection limit |
+
+Two alerts that cover most clusters:
+
+```yaml
+- alert: AirPipeLimitNear
+  expr: airpipe_capacity_peak_ratio > 0.8
+  for: 10m
+- alert: AirPipeDropping
+  expr: increase(airpipe_dropped_total{reason=~"mesh_.*|mqtt_over_connections"}[5m]) > 0
+```
+
+A subscriber on a slow network drops its own messages without affecting anyone
+else, so alert on `ws_slow_subscriber` and `broker_slow_subscriber` only when
+they stay high. The engine also logs each reason, at most once every 10 seconds,
+with the total so far.
+
 ## Custom metrics
 
 Emit your own metrics from an action with `emit_metric`. Full fields:
