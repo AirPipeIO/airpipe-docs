@@ -15,3 +15,6 @@ actions:
 The `filter` transform reuses the
 [assertion](./12-asserts.md) vocabulary to keep
 only matching elements. Every transform and its fields are listed below.
+
+The limits on nested input (XML, HTML, JSON paths and `math` expressions), CSV numbers and the
+`bcrypt` cost are under [Limits on input](/docs/features/transforms#input-limits).

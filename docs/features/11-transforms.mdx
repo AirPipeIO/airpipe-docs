@@ -59,3 +59,29 @@ On a self-hosted engine, set a variable in the engine's environment (or the `--d
 started with) and restart it. `AIRPIPE__WORKER_STACK_MB` is read before the engine reads its
 arguments, so set that one in the environment itself. A value the engine cannot use is logged as a
 warning and the default applies.
+
+## Limits on input {#input-limits}
+
+Nested input has fixed limits too, set well above what real documents use, so an input nested deeper
+is refused without holding up any other request. It is refused like a malformed one, with a message
+that names the limit.
+
+| Input | Limit |
+|---|---|
+| XML: `parse_xml`, an `http` response read as XML, command output and `compare_value` with `data_type: xml` | 256 levels of elements, the default limit of libxml2 |
+| HTML: `extract_with_css` and the `->strip_tags` filter | 512 levels of elements, where Chrome and Safari stop nesting a page |
+| JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls |
+| `math` expressions | 1,000 brackets and operators, and 4,096 characters outside strings and comments (see [Expressions](/docs/reference/asserts#expressions)) |
+
+Every transform that takes a JSON path treats one past its limit as it treats a path that does not
+parse. `extract_with_json_path`, for example, fails its step with the message.
+
+`parse_csv`, and CSV read with `data_type: csv`, turn a cell that reads as a number into a number,
+and `true` or `false` into a boolean. `NaN`, `inf` and numbers too large for JSON, such as `1e999`,
+stay text.
+
+`bcrypt` hashes at cost 12 unless `cost` sets another, and accepts up to 15: each step of cost
+doubles the time, and 15 already takes about a second of CPU per hash.
+[`airpipe validate`](/docs/configuration/airpipe-validate) refuses a config that asks for more, and
+the step fails if one runs. Hashing runs off the threads that serve requests, so other requests are
+not held up while it works.

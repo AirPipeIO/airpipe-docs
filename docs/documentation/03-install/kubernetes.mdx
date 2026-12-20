@@ -138,6 +138,7 @@ spec:
               value: airpipe-mesh          # the headless Service below
             - name: AIRPIPE__WS_MESH_PORT
               value: "4111"
+            # Optional from Air Pipe 3.39.0, which finds its own address itself.
             - name: AIRPIPE__WS_MESH_SELF
               value: "$(POD_IP):4111"
 
@@ -276,7 +277,7 @@ subscribers.
 |---|---|
 | `AIRPIPE__WS_MESH_TOKEN` | Shared secret, identical on every pod. **The mesh is off when unset.** Peers verify it, so nothing else on the pod network can inject events. |
 | `AIRPIPE__WS_MESH_DNS` | The headless Service name. The peer list refreshes in the background, so it follows scaling. |
-| `AIRPIPE__WS_MESH_SELF` | This pod's own `address:port`. The DNS name resolves to *this* pod too; without a self value to exclude, a pod would publish to itself and double-deliver to its own subscribers. |
+| `AIRPIPE__WS_MESH_SELF` | Optional from Air Pipe 3.39.0. The DNS name resolves to *this* pod too, and each pod finds and leaves out its own address by asking who answers at each one. Set it to this pod's own `address:port` to leave that address out without asking. Engines before 3.39.0 need it to tell which address is their own. |
 
 Miss these and realtime does not fail; it just goes quiet across pods,
 delivering only to subscribers that happened to land on the pod handling the
@@ -420,7 +421,8 @@ services:
     entrypoint:
       - /bin/sh
       - -c
-      # The container's own address is only known at runtime.
+      # The container's own address is only known at runtime. Air Pipe 3.39.0 and later
+      # find it themselves, so this export is needed only by earlier engines.
       - 'export AIRPIPE__WS_MESH_SELF="$$(hostname -i):4111"; exec /usr/local/bin/airpipe server --address 0.0.0.0 --port 4111 --config-dir /app/configs'
 ```
 

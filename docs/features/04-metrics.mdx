@@ -106,7 +106,7 @@ a node with peers, `heavy_runs` and `detached_runs` after the first such run.
 | `mesh_too_old`, `mesh_gave_up` | Messages another node did not take within 10 seconds |
 | `mesh_no_answer` | Messages whose request to another node ended without an answer |
 | `ws_slow_subscriber` | Channel messages for a WebSocket subscriber whose queue was full (`AIRPIPE__WS_OUT_QUEUE`, 256) |
-| `broker_slow_subscriber` | Messages an MQTT or WebSocket subscriber read so slowly that the broker went on past them |
+| `broker_slow_subscriber` | Messages an MQTT or WebSocket subscriber read so slowly that the broker went on without them. It keeps the newest ([how much](/docs/features/realtime/limits#refusals)), and each message it misses is counted once |
 | `mqtt_over_connections` | MQTT connections closed at once, more than a tenth (at least 100) past the connection limit |
 
 Two alerts that cover most clusters:
@@ -123,6 +123,29 @@ A subscriber on a slow network drops its own messages without affecting anyone
 else, so alert on `ws_slow_subscriber` and `broker_slow_subscriber` only when
 they stay high. The engine also logs each reason, at most once every 10 seconds,
 with the total so far.
+
+## Config hot reload {#config-watch}
+
+An engine started with `--config-dir` reports whether it is watching the directory for
+[changes](/docs/install#reload).
+
+| Metric | Type | Labels |
+|---|---|---|
+| `airpipe_config_watch_up` | gauge | none |
+| `airpipe_config_watch_failures_total` | counter | `reason` |
+
+`airpipe_config_watch_up` is `1` while the directory is watched and `0` while the engine makes a
+new watcher. Each failure counts under one `reason`, and every reason starts at `0`:
+
+| `reason` | What happened |
+|---|---|
+| `watcher_thread_ended` | The thread that reads the file system's events ended |
+| `debouncer_thread_ended` | The thread that passes those events on ended |
+| `panicked` | Following the directory hit an internal error |
+| `setup_failed` | A watcher could not be made, for example because the host has no inotify instances left |
+
+Alert when `airpipe_config_watch_up` stays at `0` for more than a minute, or when
+`airpipe_config_watch_failures_total` increases.
 
 ## Custom metrics
 

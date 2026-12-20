@@ -128,3 +128,33 @@ check.
 
 Against an array, `contains` checks membership and a number is a fair operand: `contains: 5`
 passes for `[1, 5]`. To check a number against a set of numbers, use `is_in`.
+
+## Expressions {#expressions}
+
+An `expression` test evaluates a condition such as `a|body::age| >= 18`. Each marker in it goes
+into the expression as one value: a number as JSON writes it, such as `18` or `-2.5`, stays a
+number (also when it arrives as text), `true` and `false` become booleans, and anything else
+becomes a string. Text compares without quotes around the marker:
+
+```yml
+- expression: 'a|body::plan| == "pro"'
+```
+
+A marker inside the expression's own quotes, as in `"a|body::name|" == "Ada"`, stays inside them,
+its quotes and backslashes escaped. Either way, a value cannot change the expression's syntax.
+A [`run_on_assertion`](/docs/configuration/interfaces/actions/workflow-control) expression and the
+expressions of a `math` transform, with their `target.` fields, work the same way. Variables
+(`a|var::...|`, `a|ap_var::...|`) are filled in when the config loads and become part of the
+expression's text, so put quotes around one that holds text.
+
+An expression may have up to 1,000 brackets and operators and 4,096 characters outside its strings
+and comments. Past either, it fails like an expression that does not evaluate: the assert answers
+its `http_code_on_error`, a `run_on_assertion` gate skips its action, and a `math` transform fails
+with an error that names the key.
+
+## Password hashes {#verify-bcrypt}
+
+`verify_bcrypt` checks a value against a bcrypt hash off the threads that serve requests, so other
+requests are not held up while it works. A hash whose cost is above 15 fails the test without being
+checked: each step of cost doubles the time, and 15 already takes about a second of CPU. The usual
+cost is 12, which the `bcrypt` transform uses when `cost` is not set.

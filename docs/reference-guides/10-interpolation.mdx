@@ -86,7 +86,7 @@ instead: `->upper` gave `NULL`, `->hash` the same digest for every missing value
 | `encode_uri_component` (alias `url_encode`) | percent-encode a value going into a URL as ONE query value or path segment. `:`, `/` and spaces are escaped; the unreserved `-` `_` `.` `~` are left alone, so a provider comparing a `redirect_uri` literally still matches |
 | `encode_uri` | percent-encode a WHOLE URL, leaving `:` `/` `?` `#` `&` `=` intact so it stays a URL |
 | `decode_uri` / `decode_uri_component` (alias `url_decode`) | the inverse of each |
-| `strip_tags` / `strip_markdown` | HTML or Markdown reduced to the prose inside it. `strip_tags` parses the page the way a browser does, so `<script>` bodies and attribute text never leak into the result and block elements keep their words apart. For pulling out a *specific* element instead, use the `extract_with_css` transform |
+| `strip_tags` / `strip_markdown` | HTML or Markdown reduced to the prose inside it. `strip_tags` parses the page the way a browser does, so `<script>` bodies and attribute text never leak into the result and block elements keep their words apart. A page nested more than 512 levels deep fails the step. For pulling out a *specific* element instead, use the `extract_with_css` transform |
 
 ### Numbers
 

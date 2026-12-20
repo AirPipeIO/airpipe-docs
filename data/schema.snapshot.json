@@ -1734,7 +1734,7 @@
           ]
         },
         "expression": {
-          "description": "Evaluate a string expression as a boolean condition.\nSupports interpolation via `a|...|` syntax before evaluation.\n\n## Example\n```yaml\nexpression: \"a|body::count| > 0\"\n```",
+          "description": "Evaluate a string expression as a boolean condition.\nSupports interpolation via `a|...|` syntax before evaluation. Each marker's value goes\nin as one literal (a number, `true`/`false`, or a string), never as expression syntax.\n\n## Example\n```yaml\nexpression: \"a|body::count| > 0\"\n```",
           "type": [
             "string",
             "null"

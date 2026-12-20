@@ -88,8 +88,20 @@ or deleted is picked up without a restart and without a moment in which a route 
 a fraction of a second, and after two to three seconds at the latest when the system does not report the
 change. Requests that are already running finish on the config they started with.
 
-- **A save that does not parse** changes nothing: the engine logs the error and keeps the config that was
-  running.
+- **A save that does not parse** changes nothing: the engine logs the error and keeps serving the config
+  that last loaded from the file until the file loads or is deleted. While the file stays broken, the
+  error is logged again after 30 seconds and then every 10 minutes.
+- **A file that does not load and is renamed**, or whose folder is renamed, keeps serving its config under
+  the new name in the same way. On Windows, and on file systems that do not record when a file was
+  created, the engine cannot tell a renamed file from a new one: it keeps the config until the new file
+  loads, for about 30 seconds at most. It does the same for any config whose file is deleted while
+  another file saved in the last 30 seconds does not load, since the config may have moved there.
+- **If the watcher stops**, the engine logs why as an error, starts a new one after half a second
+  (doubling the wait up to 30 seconds if it keeps stopping) and applies every change made in between. It
+  serves its configs meanwhile. A directory that cannot be watched, for example when the host has no
+  inotify instances left, is tried again the same way, with a warning the first time and every 10
+  minutes. `/metrics` shows both as
+  [`airpipe_config_watch_up` and `airpipe_config_watch_failures_total`](/docs/configuration/metrics#config-watch).
 - **Deploying a whole directory** works too: `mv` the new one in its place, or point a link at the next
   release.
 - **Links** to files and folders outside the directory are followed, and edits behind them are picked up
