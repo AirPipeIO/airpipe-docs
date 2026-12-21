@@ -46,7 +46,15 @@ for example `connection limit reached: 5 connections per organization on this no
   published, whichever node the subscriber is connected to. Nodes forward a topic's messages to each
   other on one ordered lane, many to a request, without waiting for each to be answered, so keeping
   the order adds at most a few milliseconds, and only under heavy load.
-- **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. When a client logs in again with
+- **Sessions / LWT**: clean or persistent sessions, keep-alive, last-will. An MQTT 5 client's session is
+  kept for the Session Expiry Interval it asks for, and without one it ends with the connection. An MQTT
+  3.1.1 client with Clean Session 0 keeps its session for two hours. A client that comes back within that
+  time gets what was published while it was away, and what it had not acknowledged is sent again with the
+  same packet IDs, marked as sent again, so a QoS 2 message still reaches it exactly once. A goodbye
+  (DISCONNECT) with a Session Expiry Interval of 0 ends the session at once. On a self-hosted engine,
+  `AP_MQTT_SESSION_EXPIRY_SECS` sets how long an MQTT 3.1.1 session is kept (7200 by default), and
+  `AP_MQTT_MAX_SESSION_EXPIRY_SECS` caps what an MQTT 5 client may ask for (no cap by default); a client
+  given less than it asked for is told in its CONNACK. When a client logs in again with
   the same client ID, its earlier connection is closed and the new one takes over. A last will reaches
   subscribers on every node, with its MQTT 5 properties, and a last will to an interface's topic runs
   its pipeline ([see below](#a-last-will-that-runs-a-pipeline)).
