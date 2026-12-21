@@ -72,6 +72,95 @@ for example `connection limit reached: 5 connections per organization on this no
   reach one member on each.
 - **Size**: a packet from a client may have up to 64 KB, and a message from `mqtt_publish` up to 1 MB.
 
+## Kept sessions {#sessions}
+
+A client that keeps its session (MQTT 5 with a Session Expiry Interval above 0, MQTT 3.1.1 with
+Clean Session 0) has its subscriptions and the messages published while it is away kept for it on
+the node it was connected to. On Air Pipe Cloud an organization keeps as many sessions on each node
+as it may have MQTT connections there, counting those of connected clients and of clients that are
+away, and a session lasts at most 7 days after its client leaves. A client that asks for longer is
+given 7 days and told so in its CONNACK. Both are on your [Limits](https://app.airpipe.io/organization/limits)
+page as `max_mqtt_sessions` and `max_mqtt_session_expiry_secs`, and you can ask for more there.
+
+A client with a new client ID that would keep one session more than the limit is refused: MQTT 5
+gets CONNACK `0x97` (Quota exceeded), and MQTT 3.1.1 gets return code `0x03`. A client coming back to its own session always gets in, and clients that keep no
+session are not counted. On a self-hosted engine, `AP_MQTT_MAX_SESSIONS_PER_ORG` sets the number (by
+default the same as the connection limit) and `AP_MQTT_MAX_SESSION_EXPIRY_SECS` the longest.
+
+### See and end sessions {#see-and-end-sessions}
+
+To see the sessions your organization keeps on every node, open
+[MQTT sessions](https://app.airpipe.io/organization/mqtt-sessions) in the app. It lists each one
+with its client ID, whether the client is connected or away and for how long, how long the session
+has left, its subscriptions and the region of the node that keeps it. Open one to see the messages
+waiting for its client. **End session** ends it on every node:
+
+- A connected client is disconnected. An MQTT 5 client gets DISCONNECT `0x98` (Administrative
+  action) with the reason string `the session was ended by its organization`, and its last will is
+  published.
+- A session whose client is away is dropped with its subscriptions and the messages waiting for
+  it, and a delayed last will that was waiting is published.
+- The client can connect again at once and starts a new session.
+
+Owners can see and end sessions. For other members and API keys, give their role the
+`mqtt:sessions:read` scope to see them and `mqtt:sessions:end` to end them. Each session ended is
+written to the organization's [audit log](https://app.airpipe.io/organization/audit) as
+`mqtt.session.end`.
+
+The same is available as an API, with an API key whose role has those scopes:
+
+```bash
+# The sessions, 100 to a page (limit up to 1000), searched by client ID
+curl -s -H "x-api-key: $AIRPIPE_API_KEY" \
+  "https://api.airpipe.io/_ap/mqtt/sessions?org=<org>&search=sensor"
+
+# One client ID's session, with the messages waiting for it (public=true for an anonymous client)
+curl -s -H "x-api-key: $AIRPIPE_API_KEY" \
+  "https://api.airpipe.io/_ap/mqtt/session?org=<org>&client_id=sensor-7"
+
+# End it
+curl -s -X DELETE -H "x-api-key: $AIRPIPE_API_KEY" \
+  "https://api.airpipe.io/_ap/mqtt/session?org=<org>&client_id=sensor-7"
+```
+
+```json
+{
+  "sessions": [
+    {"client_id": "sensor-7", "public": false, "live": false, "region": "syd",
+     "for_secs": 3600, "expiry_secs": 601200, "subscriptions": 3, "waiting": null}
+  ],
+  "next": null,
+  "nodes": [
+    {"region": "syd", "sessions": 1, "answered": true},
+    {"region": "hyd", "sessions": 0, "answered": true}
+  ],
+  "max_sessions_per_node": 25,
+  "max_expiry_secs": 604800
+}
+```
+
+- `live`: whether the client is connected. `for_secs` is how long it has been connected, or away.
+- `expiry_secs`: for a connected client, how long the session is kept once it leaves; for one that
+  is away, the time left. `null` means for as long as the engine runs.
+- `waiting`: the messages waiting for a client that is away, given when you ask for one session.
+- `next`: pass it as `after` for the next page. Sessions are in order of client ID.
+- `nodes`: how many sessions each node keeps for the organization (what the limit counts). A node
+  with `"answered": false` did not answer in time, and its sessions are not in the list.
+
+Ending a session answers `{"ended": [{"region": "syd", "was": "away"}], "nodes": [...]}`, where
+`was` is `live` or `away`. The answer is 404 when no node keeps one for that client ID, and 503 when
+none was ended and a node did not answer (try again). Each organization may make 10 of these
+requests a second on each node, and more get 429 with a `retry-after` header.
+
+On a self-hosted engine, ask the engine itself, from its host or with its API key, as for
+[`/_ap/limits`](/docs/install#limits). `org` is the organization the clients name as their MQTT
+username, and without it the answer is about the clients that name none:
+
+```bash
+curl -s http://localhost:4111/_ap/mqtt/sessions
+curl -s -X DELETE "http://localhost:4111/_ap/mqtt/session?client_id=sensor-7"
+```
+
 ## Topics that run a pipeline
 
 A publish to `<environment>/<interface>/<trigger>` triggers that interface: the published JSON is
