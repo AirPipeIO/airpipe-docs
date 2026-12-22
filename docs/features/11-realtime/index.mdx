@@ -92,7 +92,13 @@ Ready-made packs: **Realtime WebSocket Channels**, **Realtime MQTT Broker**, **R
 When an engine stops for a deploy, a `docker stop`, a Kubernetes rollout or Ctrl+C, it drains
 before it exits:
 
-- It takes no new connections and finishes the requests and scheduled runs already in flight.
+- It takes no new realtime client and starts no new scheduled run, and finishes the requests and
+  scheduled runs already in flight.
+- In a cluster, each of its clients gets every message published on the other nodes until it is
+  told to reconnect. Once the last has gone, the other nodes are told it is leaving, and what they
+  cannot send it while it restarts is counted as `peer_left`, not as dropped (see
+  [node capacity](/docs/configuration/metrics#node-capacity)). When it starts again, it takes MQTT
+  clients only once the port the other nodes deliver to is open.
 - Each WebSocket client gets close code `1012` (Service Restart). Each MQTT 5 client gets a
   DISCONNECT with reason code `0x8B` (Server shutting down). An MQTT 3.1.1 connection is closed,
   since MQTT 3.1.1 has no DISCONNECT from the server.

@@ -83,7 +83,9 @@ given 7 days and told so in its CONNACK. Both are on your [Limits](https://app.a
 page as `max_mqtt_sessions` and `max_mqtt_session_expiry_secs`, and you can ask for more there.
 
 A client with a new client ID that would keep one session more than the limit is refused: MQTT 5
-gets CONNACK `0x97` (Quota exceeded), and MQTT 3.1.1 gets return code `0x03`. A client coming back to its own session always gets in, and clients that keep no
+gets CONNACK `0x97` (Quota exceeded) with the reason string
+`session limit reached: <limit> kept sessions per organization on this node`, and MQTT 3.1.1 gets
+return code `0x03`. A client coming back to its own session always gets in, and clients that keep no
 session are not counted. On a self-hosted engine, `AP_MQTT_MAX_SESSIONS_PER_ORG` sets the number (by
 default the same as the connection limit) and `AP_MQTT_MAX_SESSION_EXPIRY_SECS` the longest.
 
