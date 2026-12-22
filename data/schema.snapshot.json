@@ -2798,18 +2798,21 @@
           ]
         },
         "proxy_body": {
+          "description": "When true, sends the incoming request's body to the upstream.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "proxy_method": {
+          "description": "When true, uses the incoming request's method in place of `method`.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "proxy_headers": {
+          "description": "The incoming request's headers to pass on: `true` for all of them, or a list of\nlowercase names (an empty list passes none).",
           "anyOf": [
             {
               "$ref": "#/$defs/ProxyHeaders"
@@ -2820,6 +2823,7 @@
           ]
         },
         "proxy_query": {
+          "description": "When true, sends the incoming request's query string as it was sent: still\npercent-encoded, in its order, with every repeat of a name kept, after the URL's own\nquery if it has one. A run that no HTTP request started (an MCP tool call) sends its text\nparameters, form-encoded.",
           "type": [
             "boolean",
             "null"
