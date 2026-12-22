@@ -128,13 +128,14 @@ curl -s -X DELETE -H "x-api-key: $AIRPIPE_API_KEY" \
 ```json
 {
   "sessions": [
-    {"client_id": "sensor-7", "public": false, "live": false, "region": "syd",
+    {"client_id": "sensor-7", "public": false, "live": false, "region": "au-syd",
      "for_secs": 3600, "expiry_secs": 601200, "subscriptions": 3, "waiting": null}
   ],
   "next": null,
   "nodes": [
-    {"region": "syd", "sessions": 1, "answered": true},
-    {"region": "hyd", "sessions": 0, "answered": true}
+    {"region": "au-syd", "sessions": 1, "answered": true},
+    {"region": "in-hyd", "sessions": 0, "answered": true},
+    {"region": "us-ash", "sessions": 0, "answered": true}
   ],
   "max_sessions_per_node": 25,
   "max_expiry_secs": 604800
@@ -147,12 +148,30 @@ curl -s -X DELETE -H "x-api-key: $AIRPIPE_API_KEY" \
 - `waiting`: the messages waiting for a client that is away, given when you ask for one session.
 - `next`: pass it as `after` for the next page. Sessions are in order of client ID.
 - `nodes`: how many sessions each node keeps for the organization (what the limit counts). A node
-  with `"answered": false` did not answer in time, and its sessions are not in the list.
+  with `"answered": false` did not answer in time, and its sessions are not in the list. Each
+  node is named by its region, the same whether it answered or not.
 
-Ending a session answers `{"ended": [{"region": "syd", "was": "away"}], "nodes": [...]}`, where
+Ending a session answers `{"ended": [{"region": "au-syd", "was": "away"}], "nodes": [...]}`, where
 `was` is `live` or `away`. The answer is 404 when no node keeps one for that client ID, and 503 when
 none was ended and a node did not answer (try again). Each organization may make 10 of these
 requests a second on each node, and more get 429 with a `retry-after` header.
+
+Each request can also send what it asks as a JSON body, which any client ID MQTT allows (up to
+65,535 bytes) fits in. That suits client IDs too long for a URL, since a URL through most
+proxies holds a few thousand characters, and the `next` of a page that ends with one:
+
+```bash
+# A page, a session, and ending it, with the same fields in a JSON body
+curl -s -X POST -H "x-api-key: $AIRPIPE_API_KEY" -H "content-type: application/json" \
+  -d '{"org": "<org>", "search": "sensor", "after": null, "limit": 100}' \
+  https://api.airpipe.io/_ap/mqtt/sessions
+curl -s -X POST -H "x-api-key: $AIRPIPE_API_KEY" -H "content-type: application/json" \
+  -d '{"org": "<org>", "client_id": "sensor-7", "public": false}' \
+  https://api.airpipe.io/_ap/mqtt/session
+curl -s -X DELETE -H "x-api-key: $AIRPIPE_API_KEY" -H "content-type: application/json" \
+  -d '{"org": "<org>", "client_id": "sensor-7"}' \
+  https://api.airpipe.io/_ap/mqtt/session
+```
 
 On a self-hosted engine, ask the engine itself, from its host or with its API key, as for
 [`/_ap/limits`](/docs/install#limits). `org` is the organization the clients name as their MQTT

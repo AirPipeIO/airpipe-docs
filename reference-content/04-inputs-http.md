@@ -149,3 +149,34 @@ idempotency:
   header: PayPal-Request-Id             # default: Idempotency-Key
 ```
 
+## Passing a request through: `proxy_*`
+
+An interface can hand the request it received to an upstream API, as a reverse proxy does:
+
+```yml
+interfaces:
+  search:
+    output: http
+    method: GET
+    actions:
+      - name: Upstream
+        http:
+          url: https://api.example.com/search
+          proxy_query: true       # the query string, as it was sent
+          proxy_headers: [accept, accept-language]
+```
+
+| Field | What it passes on |
+|---|---|
+| `proxy_query: true` | the request's query string, after the URL's own query if it has one |
+| `proxy_body: true` | the request's body |
+| `proxy_method: true` | the request's method, in place of `method` |
+| `proxy_headers` | `true` for every header, or a list of the (lowercase) names to pass |
+
+`proxy_query` forwards the query exactly as the caller sent it, the way nginx, Envoy and
+Cloudflare do: still percent-encoded, in the same order, with every repeat of a name kept. A
+call to `/search?q=AT%26T&tag=a&tag=b` reaches the upstream as `?q=AT%26T&tag=a&tag=b`, so
+the upstream reads `q` as `AT&T` and both values of `tag`, and a value can never add a parameter
+of its own. When a run did not start from an HTTP request (an MCP tool call, for example), its
+text parameters are sent, form-encoded.
+
