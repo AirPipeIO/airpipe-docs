@@ -192,6 +192,11 @@ forever. When it expires the waiting action **fails**, so everything gated on it
 That is deliberate. If a timed-out approval completed quietly, the refund above would go out
 unapproved.
 
+Once the deadline has passed and an engine has started resuming the run as timed out, the link
+is spent. A call that arrives after that answers `404`, as an expired token does, and the steps
+after the wait run once, on the timed-out path. A call that arrives after the deadline but before
+any engine has picked the run up still resumes it with the body.
+
 ## What it costs
 
 | | held open | survives a restart | returns when ready |
@@ -201,8 +206,9 @@ unapproved.
 | `retry` + `assert` | only until the window | yes, once suspended | yes |
 | `wait_for_callback` | no | yes | yes, the moment someone calls |
 
-A resume is picked up on a 30-second tick, so it can be up to half a minute late. That is
-immaterial for hours and days; it is not a precise timer.
+An engine looks for due runs every 30 seconds, and again as soon as one of its resumes
+finishes, so a resume can be up to half a minute late. That is immaterial for hours and days; it
+is not a precise timer.
 
 ## Requirements
 
@@ -251,6 +257,16 @@ FROM ap_deferred_runs WHERE callback_token IS NOT NULL;
 Rows are claimed with `FOR UPDATE SKIP LOCKED`, so several engines share one queue without two
 of them resuming the same run. A claim defers the row rather than deleting it, so an engine
 that dies mid-resume returns the work instead of losing it.
+
+A claim lasts 60 seconds, and the engine renews it every 20 seconds for as long as the resume
+runs, so a resume of any length runs on one engine. `claimed_by` names that engine. An engine
+that stops (a crash, a lost connection to the database) stops renewing, and about a minute later
+another engine, or the same one once it is back, resumes the run from where it was suspended:
+steps that had run in the stopped engine's attempt run again in the new one.
+
+Each engine resumes up to eight runs at once and claims only as many as it has room for. On
+managed Air Pipe one organisation holds at most six of an engine's eight, so a burst of slow
+resumes in one organisation does not hold back another's.
 
 ### Seeing them on managed Air Pipe
 

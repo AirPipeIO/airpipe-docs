@@ -249,7 +249,11 @@ session.
 Every node holds the same config, so every node's scheduler sees the same cron
 line. Coordination happens through Postgres: with `AIRPIPE__DATABASE_URL`
 set, nodes race for a durable claim on `(config, interface, minute)` and exactly
-one wins.
+one wins. The minute is the one the run was scheduled for, by the clock of the
+node whose cron fired, so the nodes' clocks need to agree to well within 30
+seconds. Kubernetes nodes keep their clocks in step with NTP already; a node
+whose clock is more than 5 seconds from the database's says so in its log at
+startup.
 
 Without it, **every node runs every tick**: three replicas, three invoice
 emails.

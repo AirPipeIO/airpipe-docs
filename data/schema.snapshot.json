@@ -4581,7 +4581,7 @@
           }
         },
         "rename_keys": {
-          "description": "Rename keys at the root level of a JSON object. Maps old key names to new key names.\n\n## Example\n```yaml\nrename_keys:\n  user_id: userId\n  created_at: createdAt\n```",
+          "description": "Rename keys at the root level of a JSON object, or of each object in an array. Maps old\nkey names to new key names. Array items that are not objects are left as they are.\n\n## Example\n```yaml\nrename_keys:\n  user_id: userId\n  created_at: createdAt\n```",
           "type": [
             "object",
             "null"
@@ -4838,7 +4838,7 @@
           ]
         },
         "yaml_to_json": {
-          "description": "Convert YAML-formatted string to JSON.\n\n## Example\n```yaml\nyaml_to_json: .yaml_data    # Path to YAML string\n```",
+          "description": "Convert YAML-formatted string to JSON. Anchors, aliases and merge keys are resolved. A\nstring may expand through its aliases to at most 100,000 values, or ten times the values\nwritten in it when that is more; one that expands further fails the step at once.\n\n## Example\n```yaml\nyaml_to_json: .yaml_data    # Path to YAML string\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
