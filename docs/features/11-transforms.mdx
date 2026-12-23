@@ -71,7 +71,7 @@ that names the limit.
 | XML: `parse_xml`, an `http` response read as XML, command output and `compare_value` with `data_type: xml` | 256 levels of elements, the default limit of libxml2 |
 | HTML: `extract_with_css` and the `->strip_tags` filter | 512 levels of elements, where Chrome and Safari stop nesting a page |
 | JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls |
-| `math` expressions | 1,000 brackets and operators, and 4,096 characters outside strings and comments (see [Expressions](/docs/reference/asserts#expressions)) |
+| `math` expressions | 1,000 brackets and operators, 4,096 characters outside strings and comments, and 64 MiB built while evaluated (see [Expressions](/docs/reference/asserts#expressions)) |
 
 Every transform that takes a JSON path treats one past its limit as it treats a path that does not
 parse. `extract_with_json_path`, for example, fails its step with the message.

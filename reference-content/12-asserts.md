@@ -148,9 +148,10 @@ expressions of a `math` transform, with their `target.` fields, work the same wa
 expression's text, so put quotes around one that holds text.
 
 An expression may have up to 1,000 brackets and operators and 4,096 characters outside its strings
-and comments. Past either, it fails like an expression that does not evaluate: the assert answers
-its `http_code_on_error`, a `run_on_assertion` gate skips its action, and a `math` transform fails
-with an error that names the key.
+and comments. While it is evaluated, it may build up to 64 MiB of strings and lists, and put up to
+256 lists inside a list. Past any of these, it fails like an expression that does not evaluate: the
+assert answers its `http_code_on_error`, a `run_on_assertion` gate skips its action, and a `math`
+transform fails with an error that names the key.
 
 ## Password hashes {#verify-bcrypt}
 
