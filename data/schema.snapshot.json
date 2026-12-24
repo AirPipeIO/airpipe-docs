@@ -2747,12 +2747,14 @@
           ]
         },
         "ca": {
+          "description": "Path to a PEM file with a client certificate and its private key (RSA, SEC1 elliptic curve or\nPKCS#8), for a server that asks for one. Self-hosted engines only.",
           "type": [
             "string",
             "null"
           ]
         },
         "root_certificates": {
+          "description": "Paths to certificates to trust besides the usual ones, as `.pem` or `.der` files: for a server\nwith a certificate of your own authority. Self-hosted engines only.",
           "type": [
             "array",
             "null"
@@ -3635,7 +3637,7 @@
           ]
         },
         "kubernetes": {
-          "description": "Query the Kubernetes API for pods.\n\nThe richest option: real label selectors, plus namespace, node, readiness\nand image per pod. Requires a ServiceAccount with `list` on pods, bound\nby a namespace-scoped Role. See\n<https://docs.airpipe.io/docs/install/kubernetes>.",
+          "description": "Query the Kubernetes API for pods.\n\nThe richest option: real label selectors, plus namespace, node, readiness\nand image per pod. Requires a ServiceAccount with `list` on pods, bound\nby a namespace-scoped Role. See\n<https://docs.airpipe.io/docs/install/kubernetes>. Self-hosted engines only.",
           "anyOf": [
             {
               "$ref": "#/$defs/DiscoverKubernetes"
@@ -3646,7 +3648,7 @@
           ]
         },
         "docker": {
-          "description": "Query the Docker Engine API for containers.\n\nFor container hosts that are not Kubernetes: plain Docker, Compose, Swarm.\nRequires access to the Docker socket, which is equivalent to root on that\nhost. Mount it deliberately, read-only, and prefer DNS where it will do.\n\n**Unix only.** The Engine is reached over a unix domain socket; on Windows\nthe daemon listens on a named pipe instead, so this backend returns an\nerror there. `dns` discovers the same Compose containers on every platform,\nwith no socket and no privilege.",
+          "description": "Query the Docker Engine API for containers.\n\nFor container hosts that are not Kubernetes: plain Docker, Compose, Swarm.\nRequires access to the Docker socket, which is equivalent to root on that\nhost. Mount it deliberately, read-only, and prefer DNS where it will do.\n\n**Unix only.** The Engine is reached over a unix domain socket; on Windows\nthe daemon listens on a named pipe instead, so this backend returns an\nerror there. `dns` discovers the same Compose containers on every platform,\nwith no socket and no privilege. Self-hosted engines only.",
           "anyOf": [
             {
               "$ref": "#/$defs/DiscoverDocker"
@@ -6856,12 +6858,14 @@
       "type": "object",
       "properties": {
         "file": {
+          "description": "Path to a credential file. Self-hosted engines only; on the managed platform use `json`.",
           "type": [
             "string",
             "null"
           ]
         },
         "json": {
+          "description": "The content of a credential file, best kept in a variable: `a|ap_var::GOOGLE_KEY|`.",
           "type": [
             "string",
             "null"
