@@ -30,11 +30,14 @@ AIRPIPE_OTEL_ENDPOINT="http://localhost:4318/v1/traces" ./airpipe server
 :::warning
 The exporter uses **OTLP over HTTP/protobuf**, not gRPC. Point it at your
 collector's HTTP port (commonly **4318**, path `/v1/traces`), not the gRPC
-`4317` port, or no traces will arrive. A malformed endpoint now **fails to
-initialize with a logged error** (engine ≥ 1.7.2); but a collector that's simply
-**unreachable at runtime** drops spans silently (OTLP batches in the background),
-so still verify spans land in your backend.
+`4317` port, or no traces will arrive. An endpoint that is not an `http://` or
+`https://` URL is reported in the log at startup.
 :::
+
+Finished spans are sent once a second, in batches of up to 512 KB, eight at once.
+If the collector is away or answers with 429, 502, 503 or 504, the engine keeps up
+to 32 MB of spans and tries again for up to five minutes. Anything it has to give up is
+logged with the reason, once a minute.
 
 ## Configuration
 
@@ -44,6 +47,13 @@ so still verify spans land in your backend.
 | `AIRPIPE_OTEL_HDR_<NAME>` | Add header `<name>` to exports (e.g. `AIRPIPE_OTEL_HDR_AUTHORIZATION`) | none |
 | `AIRPIPE__OTEL_SAMPLE_RATIO` | Sampling ratio 0.0–1.0 (note the **double** underscore) | `1.0` |
 | `AIRPIPE__OTEL_EXPORT_TIMEOUT_SECS` | Export timeout | `30` |
+| `OTEL_RESOURCE_ATTRIBUTES` | Resource attributes, such as `deployment.environment.name=prod,service.namespace=shop` | none |
+| `OTEL_EXPORTER_OTLP_COMPRESSION` | `gzip` or `none` | `none` |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Headers for exports, as `name=value,name=value` | none |
+| `OTEL_BSP_SCHEDULE_DELAY` | Milliseconds between two exports | `1000` |
+
+The `OTEL_EXPORTER_OTLP_*` settings also have their `OTEL_EXPORTER_OTLP_TRACES_*` form
+(including `TIMEOUT`, in milliseconds), which applies first.
 
 ```bash
 AIRPIPE_OTEL_ENDPOINT="https://otel.example.com/v1/traces" \
@@ -66,8 +76,8 @@ Resource identity is `service.name=airpipe-api` with the binary's
   can find one from the other).
 - **Action spans**: one per action, named after it, a `<action>:<attempt>` span
   per attempt, and `<action>::lookup` spans for fan-out.
-- **Outbound HTTP spans** for `http` actions, named by the method (`GET`), with
-  `http.request.method`, `server.address` and `server.port`.
+- **Outbound HTTP spans** for `http` actions, inside the span of their attempt, named
+  by the method (`GET`), with `http.request.method`, `server.address` and `server.port`.
 
 Spans never carry the request path or an outbound URL. Both can hold secrets or
 personal data (an `api_key` in a query string, a token in a path), so spans are
@@ -77,7 +87,7 @@ Trace context is propagated to `http` actions, so upstream services on the same
 standard continue the trace. An incoming `traceparent` header is honoured: the
 request's root span joins the caller's trace.
 
-In CLI mode, spans are exported before the process exits.
+What is left is exported before the process exits, in server and in CLI mode, for up to 5 seconds.
 
 ## Quick local test (Jaeger)
 
