@@ -4860,7 +4860,7 @@
           ]
         },
         "parse_xml": {
-          "description": "Parse a CSV string into an array of header-keyed row objects. Point it at the\nCSV string in the action's data (e.g. the raw request body via\n`input: a|raw_body|`, or fetched text).\n\n## Example\n```yaml\nparse_csv: \"$\"                       # replace the root CSV string with the rows\n# parse_csv: { json_path: \"$\", key: rows }   # put the rows array under `rows`\n```\nParse an XML string into JSON: the sibling of `parse_csv`, `parse_xlsx` and\n`parse_pdf`, for an RSS feed or any XML-returning API.\n\nAn element becomes an object, attributes fold in under `@name`, text sits under\n`#text` when the element also has attributes or children and becomes the value\ndirectly when it does not. Repeated siblings become an array and a single one does\nnot, so normalise with jq rather than assuming: `[.rss.channel.item] | flatten`.\n\n## Example\n```yaml\nparse_xml: \"body\"                          # replace the XML body with the tree\n# parse_xml: { json_path: body, key: feed }  # or put it under `feed`\n```",
+          "description": "Parse an XML string into JSON: the sibling of `parse_csv`, `parse_xlsx` and\n`parse_pdf`, for an RSS feed or any XML-returning API.\n\nAn element becomes an object, attributes fold in under `@name`, text sits under\n`#text` when the element also has attributes or children and becomes the value\ndirectly when it does not. Repeated siblings become an array and a single one does\nnot, so normalise with jq rather than assuming: `[.rss.channel.item] | flatten`.\n\nValues are strings as written. Markup that is not quite XML, as many feeds have, is read\ntoo: `&nbsp;` and a bare `&` stay as they are, and an attribute without quotes is left\nout. An element that is not closed fails the step.\n\n## Example\n```yaml\nparse_xml: \"body\"                          # replace the XML body with the tree\n# parse_xml: { json_path: body, key: feed }  # or put it under `feed`\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
@@ -4871,6 +4871,7 @@
           ]
         },
         "parse_csv": {
+          "description": "Parse a CSV string into an array of header-keyed row objects. Point it at the\nCSV string in the action's data (e.g. the raw request body via\n`input: a|raw_body|`, or fetched text).\n\n## Example\n```yaml\nparse_csv: \"$\"                       # replace the root CSV string with the rows\n# parse_csv: { json_path: \"$\", key: rows }   # put the rows array under `rows`\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
