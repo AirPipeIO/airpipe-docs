@@ -268,6 +268,24 @@ Each engine resumes up to eight runs at once and claims only as many as it has r
 managed Air Pipe one organisation holds at most six of an engine's eight, so a burst of slow
 resumes in one organisation does not hold back another's.
 
+### Several self-hosted engines on one database
+
+Engines that share a database share its suspended runs, and each may hold different configs. An
+engine resumes only the runs whose config and interface it has, and leaves the others to the
+engines that have theirs. A new config can therefore reach your engines one after the other, and
+an engine can be down for days, without a suspended run being lost.
+
+When no running engine has the config, the run waits. Within 15 minutes of its due time the
+engines that are up log a warning with the config, the interface and the number of runs. A run
+that has been due for 30 days is deleted, and that is logged as an error.
+
+This also covers a config you delete: its suspended runs stay in the table, count towards the cap
+above, and resume if the config comes back within the 30 days. To cancel them, delete the rows:
+
+```sql
+DELETE FROM ap_deferred_runs WHERE config_name = 'Refunds';
+```
+
 ### Seeing them on managed Air Pipe
 
 A managed organisation has no database of its own to query, so the same two answers are a
