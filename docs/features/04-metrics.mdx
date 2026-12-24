@@ -93,7 +93,6 @@ divided by the limit. A scrape every minute still sees a short burst.
 | `mqtt_connections` | MQTT connections open | `AP_MQTT_MAX_CONNECTIONS` (100,000) |
 | `mqtt_router_queue` | Events waiting for the MQTT broker | 1,000 |
 | `mqtt_run_queue` | MQTT messages waiting to run their config | `AP_MQTT_CONSUMER_INTAKE_CAPACITY` (1,024) |
-| `ws_router_queue` | Events waiting for the WebSocket channel router | 1,000 |
 | `heavy_runs` | CPU-heavy steps running at once | Half the CPU cores |
 | `detached_runs` | `respond: early` runs at once | `AIRPIPE__MAX_DETACHED_RUNS_GLOBAL` (256) |
 
@@ -106,7 +105,7 @@ a node with peers, `heavy_runs` and `detached_runs` after the first such run.
 | `mesh_too_old`, `mesh_gave_up` | Messages another node did not take within 10 seconds |
 | `mesh_no_answer` | Messages whose request to another node ended without an answer |
 | `ws_slow_subscriber` | Channel messages for a WebSocket subscriber whose queue was full (`AIRPIPE__WS_OUT_QUEUE`, 256) |
-| `broker_slow_subscriber` | Messages an MQTT or WebSocket subscriber read so slowly that the broker went on without them. It keeps the newest ([how much](/docs/features/realtime/limits#refusals)), and each message it misses is counted once |
+| `broker_slow_subscriber` | Messages an MQTT subscriber read so slowly that the broker went on without them. It keeps the newest ([how much](/docs/features/realtime/limits#refusals)), and each message it misses is counted once |
 | `mqtt_over_connections` | MQTT connections closed at once, more than a tenth (at least 100) past the connection limit |
 | `peer_left` | Messages for another node that was stopping or restarting on purpose, after it said it had no client left to read them. Nobody missed them, so the alert below leaves them out |
 
