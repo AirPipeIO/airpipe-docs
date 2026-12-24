@@ -16,6 +16,16 @@ You may allow/whitelist the addresses listed at the below endpoint to further se
 https://ip-ranges.airpipe.io/
 
 
+## What a config can connect to
+
+On the managed platform a config connects to public addresses: APIs, databases, mail and SFTP servers that are
+reachable from the internet. Private, loopback and link-local addresses (for example `10.0.0.0/8`, `192.168.0.0/16`,
+`127.0.0.1` and `169.254.169.254`) are refused, also when a host name, a redirect or a proxy leads to one. The step
+fails with `connecting to it is not allowed in managed mode`.
+
+To reach a service on a private network, [self-host Air Pipe](/docs/install) inside it. The same config runs
+there, and it can connect to anything the machine can.
+
 ## Endpoints
 
 - https://airpipe.io

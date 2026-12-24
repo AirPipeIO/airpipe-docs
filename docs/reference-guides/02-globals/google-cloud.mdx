@@ -7,7 +7,7 @@ displayed_sidebar: referenceSidebar
 # Google Cloud
 
 You can define a Google Cloud credential in several ways.
-- Supplying the path to a credential json file
+- Supplying the path to a credential json file (self-hosted)
 - Putting the json credential inline in the configs
 - Manually defining the required attributes
 
@@ -16,6 +16,9 @@ Provide a credential via `file` (path to a JSON key), `json` (inline JSON), or b
 setting the individual fields (`type`, `client_email`, `private_key_id`,
 `private_key`, `auth_uri`, `token_uri`, `project_id`, `location_id`). The full
 field list is in the [GoogleCredential reference](/docs/reference/globals#type-googlecredential).
+
+On the managed platform use `json` with a service account key: `file` paths and `external_account` credentials read
+from the machine the engine runs on, so they work on a self-hosted engine only.
 
 **Note** consider using the [managed variable store](/docs/configuration/managed-variables)
 or your own secrets management for the private key.

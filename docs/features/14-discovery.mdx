@@ -41,6 +41,10 @@ Four backends (Kubernetes, DNS, Docker and a static list), all returning the
 **same item shape**, so a config moves between orchestrators by changing only the
 backend block.
 
+Kubernetes and Docker discovery ask the cluster or the Docker socket the engine itself runs beside, so they need a
+[self-hosted engine](/docs/install). A static list works on the managed platform too, and so does DNS for names with
+public addresses.
+
 ## What you get back
 
 Every backend returns an array of members in one shape:
