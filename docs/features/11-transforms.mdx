@@ -50,6 +50,17 @@ or `sort_by` in under a second, and a sample of 542 public jq programs nests 52 
 transform needs. A step that reaches a limit fails with a message naming it, for example
 `jq error: the program ran for longer than 10000 ms and was stopped`.
 
+`scan`, `del`, `delpaths` and `from_entries` give what jq 1.8 gives for them. `scan` has one result
+for each match, and a pattern with a group gives a list of what its groups matched:
+
+| Program, on `"ab12 cd34"` | Result |
+|---|---|
+| `[scan("[0-9]+")]` | `["12","34"]` |
+| `[scan("([0-9]+)")]` | `[["12"],["34"]]` |
+| `[scan("([a-z]+)([0-9]+)")]` | `[["ab","12"],["cd","34"]]` |
+
+To use the matched text itself, as in `scan("[0-9]+") | tonumber`, leave out the group.
+
 A marker inside a string in a program, like `select(.owner == "a|jwt::sub|")`, reaches jq as a
 value: whatever the caller sends is compared as text, quotes and backslashes included, and cannot
 change what the program does. A marker outside a string is inserted into the program as jq, and
@@ -72,6 +83,7 @@ that names the limit.
 | HTML: `extract_with_css` and the `->strip_tags` filter | 512 levels of elements, where Chrome and Safari stop nesting a page |
 | JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls |
 | `math` expressions | 1,000 brackets and operators, 4,096 characters outside strings and comments, and 64 MiB built while evaluated (see [Expressions](/docs/reference/asserts#expressions)) |
+| `flatten` | 1,000,000 values and 64 MB of keys in the result of one step, from data at most 127 levels deep |
 
 Every transform that takes a JSON path treats one past its limit as it treats a path that does not
 parse. `extract_with_json_path`, for example, fails its step with the message.
