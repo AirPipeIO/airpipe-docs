@@ -226,7 +226,8 @@ Both bounds are enforced by the engine, not requested politely.
 
 `timeout_ms` is applied by an interrupt inside the interpreter, so a script that never yields
 (`while (true) {}`) is genuinely stopped, rather than left running while something else gives up
-waiting. The clock starts once the environment is ready, so the budget is your script's time and
+waiting. From engine 3.45.1 that holds inside built-in functions too, such as a sort or `JSON.parse`
+over a very large list. The clock starts once the environment is ready, so the budget is your script's time and
 not ours.
 
 A script still waiting when its time runs out, or waiting on a promise that nothing will ever
@@ -234,7 +235,8 @@ settle (`await new Promise(() => {})`), did not finish, so it fails the action. 
 3.16.3 it answered 200 with `null`.
 
 `memory_bytes` caps the heap for that one execution. An unbounded allocation fails the action;
-it does not touch the process.
+it does not touch the process. From engine 3.45.1 the text and bytes held by a `Buffer`, a `Blob`, a
+`URL` and `console` count too, so a script that works with large ones may need a higher value.
 
 Both are capped by your organisation's entitlement, so asking for more than your plan allows
 gets you the ceiling rather than an error: the same config runs everywhere and is simply
