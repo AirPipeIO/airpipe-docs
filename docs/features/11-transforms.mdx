@@ -29,6 +29,24 @@ A few of what's available: `extract_value` / `extract_with_jq`, `rename_keys` /
 `generate_password`, `encrypt_value` / `decrypt_value`, `add_jwt`. The full list with fields is in
 the [Transforms reference](/docs/reference/transforms).
 
+## Paths
+
+`remove_attributes`, `keep_attributes`, `rename_attributes`, `add_attribute`, `filter` and `flatten` take a
+field's name or a JSON path that begins with `$`:
+
+| Path | Reaches |
+|---|---|
+| `password` | the field `password` |
+| `$.user.password` | a field inside another |
+| `$.users[*].password` | the field in every item of a list |
+| `$[*].password` | the same when the data itself is a list |
+| `$..password` | the field wherever it is |
+| `$.items[0]`, `$.items[-1]` | the first item, the last item |
+| `$.users[?@.age >= 18].email` | the field of the items that match |
+
+A path that reaches nothing changes nothing. A path that cannot be read fails the step with a message that
+says where, so a typing error in `remove_attributes` cannot let a field through.
+
 ## Limits on jq programs
 
 `extract_with_jq` programs are compiled once and reused, so a transform costs only the work the

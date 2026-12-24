@@ -29,6 +29,30 @@ interfaces:
           body: { text: "a|Query::signups| new signups today" }
 ```
 
+## Cron expressions
+
+Five fields, as in a crontab, read the same way on a self-hosted engine and in Air Pipe Cloud:
+
+| Field | Values |
+|---|---|
+| Minute | `0` to `59` |
+| Hour | `0` to `23` |
+| Day of the month | `1` to `31` |
+| Month | `1` to `12`, or `jan` to `dec` |
+| Day of the week | `0` to `7`, where `1` is Monday and both `0` and `7` are Sunday, or `mon` to `sun` |
+
+Each field takes `*`, a value, a range (`1-5`), a step (`*/15`, `10-50/20`) or a list of these (`0,30`).
+
+| Expression | Runs |
+|---|---|
+| `0 9 * * 1-5` | at 09:00, Monday to Friday |
+| `*/15 * * * *` | every 15 minutes |
+| `0 0 1 * *` | at midnight on the 1st |
+| `0 9 1 * mon` | at 09:00 on the 1st and on every Monday: with a day of the month and a weekday, either is enough |
+
+On the day the clocks change, a job with a set time runs once: when its hour is skipped, as soon as
+that hour is over, and when its hour comes twice, the first time.
+
 ## Retries
 
 Scheduled runs retry independently of action-level retries:

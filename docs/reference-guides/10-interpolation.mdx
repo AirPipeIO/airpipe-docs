@@ -124,7 +124,7 @@ query: |
 | Filter | Does |
 |---|---|
 | `unique` | drop duplicates, keeping first-seen order |
-| `sort` / `sort('field')` / `sort('field','desc')` | order an array; `sort('desc')` descends a list of scalars |
+| `sort` / `sort('field')` / `sort('field','desc')` | order an array; `sort('desc')` descends a list of scalars. Numbers come before text, and nulls or items without the field come last |
 | `reverse` | reverse the order |
 | `first` / `last` | one element, or `null` when the array is empty |
 | `chunk(100)` | split into runs of N, for batching an API that takes 100 ids at a time |
