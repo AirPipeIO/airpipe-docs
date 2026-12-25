@@ -150,12 +150,23 @@ Things to know when a check decides who gets in:
 - Write a guard as the test that has to pass before a step runs. A step that refuses should
   ask for the missing value by name (`== "null"`, `is_null: true`, `is_empty: true`), and not
   whether two values differ: with a missing value there is nothing to differ from.
+- A `run_on_assertion` or a test of `conditional_input` that cannot be answered without the
+  missing value (is a key that was not sent different from one that is not set?) neither runs
+  the step nor skips it. The step fails with the status of the test, of the guard or of its own
+  `assert`, or with 500, and so does each later step that reads it. A step that only waits for it
+  with `depends_on` still runs. Give the marker a `default(...)` where a missing value has an
+  answer.
 - An expression that any text passes also passes for `null`: `"a|Session::[0].user_id|" != ""`
   holds without a session. Use `custom_value: a|Session::[0].user_id|` with
   `is_not_empty: true`.
 - Name the field in the marker. `.tenant_id == a|Session::[0].tenant_id|` fails without a
-  session. `a|Session| as $s | .tenant_id == $s[0].tenant_id` compares two nulls of the
+  session (for a number; an id that is text needs quotes around its marker).
+  `a|Session| as $s | .tenant_id == $s[0].tenant_id` compares two nulls of the
   program's own data, which are equal in jq, and so are two in `.given == .wanted`.
+- Ask for a missing value where its marker stands (`a|User::[0].id| == null`,
+  `a|User::[0].id| // 0`). Once it is inside an object or a list beside other data, a program
+  that looks for it there (`{id: a|User::[0].id|, name: .name} | .id | not`) may find that it is
+  not `null`, and the check fails.
 - Compare in the check itself. A transform makes data, and in its `jq` or `math` null equals
   null. A text that an earlier step puts together has the word in it: `Bearer a|ap_var::TOKEN|`
   is `Bearer null` from then on, so write it in the check (`is_equal_to: Bearer a|ap_var::TOKEN|`).
