@@ -96,57 +96,64 @@ conditions of `filter`:
 - A test that needs something to match (`is_equal_to`, `is_in`, `contains`, `starts_with`,
   `regex` and so on) fails when what it compares with is missing, also when the request has
   no value either. That is so for every marker, one for the request included.
-- A filter does not make a value of it: `a|ap_var::PUSH_KEY->hash|` is missing too. Only
-  `default` does.
+- A filter does not make a value of it: `a|ap_var::PUSH_KEY->hash|` is missing too. Three do,
+  because they answer for it: `default`, `length` (`0`) and `some` (`false`).
 - A key that is missing or empty fails the check that reads it (`is_valid_jwt`,
   `is_valid_hmac`, `is_valid_totp`), and the step that signs or encrypts with it.
-
-Write a guard as the test that has to pass before a step runs, and not as a step that refuses
-when two values differ: with a missing value there is nothing to differ from.
 
 An `expression` and a `jq` program follow the same rule for variables, secrets and the results
 of earlier steps. A field that the request does not have is `null` in them, so an optional
 field needs no extra care (`len("a|body::name|") <= 80`). The exception is a `jq` program that
-compares the data with it: `.api_key == "a|body::key|"` fails when the key was not sent.
+compares it with the data or with another marker: `.api_key == "a|body::key|"` fails when the
+key was not sent.
 
-A variable that is not set, or a row that is not there, comes neither before nor after
-anything:
-
-```yaml
-tests:
-  # no session: refused. A session whose expires_at is NULL has no end, and passes
-  - expression: '"a|Session::[0].expires_at|" > "a|timestamp:datetimeutctz|"'
-```
-
-A check can still ask whether something is there:
+A program can always ask whether something is there, by comparing the marker with a word that
+it writes out:
 
 ```yaml
 tests:
   # both dates or neither
   - expression: '(a|body::from| == "null") == (a|body::to| == "null")'
+  # no such user, or a blocked one
+  - expression: 'contains(("null", "blocked"), "a|User::[0].status|")'
   # the stored reference may be null, and so may the one in the request
   - action: Order
     value: ref
     is_equal_to: a|body::ref->default(null)|
 ```
 
-With an operator, `is_empty: true` holds for everything that is missing. In an expression,
-compare the marker with the word `"null"`; a variable that is set to nothing is `""` there.
+With an operator, `is_empty: true` holds for everything that is missing, and `is_null: true`
+for everything but a variable that is set to nothing. In a program that variable is `""`.
 Write `->default(null)` where null is a value like any other, and `default` with a value of
-your own when a missing one has a meaning (`a|ap_var::REGION->default(eu)|`).
+your own when a missing one has a meaning (`a|ap_var::MIN_VERSION->default(0)|`).
 
-Four things to know when a check decides who gets in:
+A variable that is not set, a row that is not there and a field that an object does not have
+come neither before nor after anything:
 
+```yaml
+tests:
+  # no session, or one that says nothing of an end: refused.
+  # A session whose expires_at is NULL has no end, and passes
+  - expression: '"a|Session::[0].expires_at|" > "a|timestamp:datetimeutctz|"'
+```
+
+Things to know when a check decides who gets in:
+
+- Write a guard as the test that has to pass before a step runs. A step that refuses should
+  ask for the missing value by name (`== "null"`, `is_null: true`, `is_empty: true`), and not
+  whether two values differ: with a missing value there is nothing to differ from.
 - An expression that any text passes also passes for `null`: `"a|Session::[0].user_id|" != ""`
   holds without a session. Use `custom_value: a|Session::[0].user_id|` with
   `is_not_empty: true`.
+- Name the field in the marker. `.tenant_id == a|Session::[0].tenant_id|` fails without a
+  session. `a|Session| as $s | .tenant_id == $s[0].tenant_id` compares two nulls of the
+  program's own data, which are equal in jq, and so are two in `.given == .wanted`.
 - Compare in the check itself. A transform makes data, and in its `jq` or `math` null equals
-  null, as in any jq program.
-- Two nulls in the data are equal in a `jq` check too: `.given == .wanted`, or a list from a
-  step that has a null in it. Markers that a program collects first (`[.key, a|Row::key|]`)
-  are part of the data.
+  null. A text that an earlier step puts together has the word in it: `Bearer a|ap_var::TOKEN|`
+  is `Bearer null` from then on, so write it in the check (`is_equal_to: Bearer a|ap_var::TOKEN|`).
 - An empty text in a column or a header is a value, and equal to another empty text. Test a
   field that must be there with `is_not_empty: true` as well.
+- A program with a missing value that nests more than 1,000 levels deep fails its check.
 
 ### Text
 
