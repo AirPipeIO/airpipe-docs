@@ -74,8 +74,9 @@ instead: `->upper` gave `NULL`, `->hash` the same digest for every missing value
 
 ### Missing values in checks
 
-In a test, a marker that finds nothing is equal to nothing, as `NULL` is in SQL. That holds
-for a variable nobody has set, a query without a row and a column that is `NULL`:
+In a check, a marker that finds nothing is equal to nothing, as `NULL` is in SQL. That holds
+for a variable that is not set or set to nothing, a query without a row and a column that is
+`NULL`:
 
 ```yaml
 assert:
@@ -89,16 +90,63 @@ assert:
       is_valid_jwt: a|Customer::[0].jwt_secret|
 ```
 
+This covers the tests of `assert`, `run_on_assertion` and `conditional_input`, and the
+conditions of `filter`:
+
 - A test that needs something to match (`is_equal_to`, `is_in`, `contains`, `starts_with`,
-  `regex` and so on) fails, also when the request has no value either.
-- In an `expression`, two markers are never equal because both found nothing. In a `jq`
-  program, a marker that found nothing is not equal to anything in the data, so
-  `select(.owner == "a|jwt::sub|")` returns no rows without a `sub`.
+  `regex` and so on) fails when what it compares with is missing, also when the request has
+  no value either. That is so for every marker, one for the request included.
+- A filter does not make a value of it: `a|ap_var::PUSH_KEY->hash|` is missing too. Only
+  `default` does.
 - A key that is missing or empty fails the check that reads it (`is_valid_jwt`,
   `is_valid_hmac`, `is_valid_totp`), and the step that signs or encrypts with it.
 
-Use `default` when a missing value has a meaning of its own (`a|ap_var::REGION->default(eu)|`),
-and `is_null: true` to test for one.
+Write a guard as the test that has to pass before a step runs, and not as a step that refuses
+when two values differ: with a missing value there is nothing to differ from.
+
+An `expression` and a `jq` program follow the same rule for variables, secrets and the results
+of earlier steps. A field that the request does not have is `null` in them, so an optional
+field needs no extra care (`len("a|body::name|") <= 80`). The exception is a `jq` program that
+compares the data with it: `.api_key == "a|body::key|"` fails when the key was not sent.
+
+A variable that is not set, or a row that is not there, comes neither before nor after
+anything:
+
+```yaml
+tests:
+  # no session: refused. A session whose expires_at is NULL has no end, and passes
+  - expression: '"a|Session::[0].expires_at|" > "a|timestamp:datetimeutctz|"'
+```
+
+A check can still ask whether something is there:
+
+```yaml
+tests:
+  # both dates or neither
+  - expression: '(a|body::from| == "null") == (a|body::to| == "null")'
+  # the stored reference may be null, and so may the one in the request
+  - action: Order
+    value: ref
+    is_equal_to: a|body::ref->default(null)|
+```
+
+With an operator, `is_empty: true` holds for everything that is missing. In an expression,
+compare the marker with the word `"null"`; a variable that is set to nothing is `""` there.
+Write `->default(null)` where null is a value like any other, and `default` with a value of
+your own when a missing one has a meaning (`a|ap_var::REGION->default(eu)|`).
+
+Four things to know when a check decides who gets in:
+
+- An expression that any text passes also passes for `null`: `"a|Session::[0].user_id|" != ""`
+  holds without a session. Use `custom_value: a|Session::[0].user_id|` with
+  `is_not_empty: true`.
+- Compare in the check itself. A transform makes data, and in its `jq` or `math` null equals
+  null, as in any jq program.
+- Two nulls in the data are equal in a `jq` check too: `.given == .wanted`, or a list from a
+  step that has a null in it. Markers that a program collects first (`[.key, a|Row::key|]`)
+  are part of the data.
+- An empty text in a column or a header is a value, and equal to another empty text. Test a
+  field that must be there with `is_not_empty: true` as well.
 
 ### Text
 
