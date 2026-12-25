@@ -101,7 +101,7 @@ that names the limit.
 | XML: `parse_xml`, an `http` response read as XML, command output and `compare_value` with `data_type: xml` | 256 levels of elements, the default limit of libxml2 |
 | HTML: `extract_with_css` and the `->strip_tags` filter | 512 levels of elements, where Chrome and Safari stop nesting a page |
 | CSS selectors: `extract_with_css` | 4,096 steps, 992 of them `:has()` |
-| JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls; 256 MB for what a path finds, besides the size of the document |
+| JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls; 50,000,000 steps; 256 MB for what a path finds, besides the size of the document |
 | `math` expressions | 1,000 brackets and operators, 4,096 characters outside strings and comments, and 64 MiB built while evaluated (see [Expressions](/docs/reference/asserts#expressions)) |
 | `flatten` | 1,000,000 values and 64 MB of keys in the result of one step, from data at most 127 levels deep |
 
