@@ -31,7 +31,7 @@ airpipeio/agent:latest
 Multi-architecture (`linux/amd64` and `linux/arm64`), Alpine-based, runs as a
 non-root user (uid `10001`) with a read-only root filesystem. `latest` follows each
 release, and the examples below use it. Consider pinning your version instead
-(such as `airpipeio/agent:3.23.1`; see the
+(`airpipeio/agent:X.Y.Z`, with a version from the
 [tags](https://hub.docker.com/r/airpipeio/agent/tags)), so a pod restarting at 3am
 cannot quietly pick up a different engine.
 
@@ -110,7 +110,7 @@ spec:
       containers:
         - name: airpipe
           # latest follows each release; consider pinning your version instead
-          # (e.g. airpipeio/agent:3.23.1) so a pod restart can't change the engine.
+          # (airpipeio/agent:X.Y.Z) so a pod restart can't change the engine.
           image: airpipeio/agent:latest
           args: [server, --address, 0.0.0.0, --port, "4111", --config-dir, /app/configs]
           env:

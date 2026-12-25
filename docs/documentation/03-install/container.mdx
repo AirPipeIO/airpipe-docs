@@ -46,7 +46,7 @@ The image runs as uid `10001`, so that user has to be able to read the file:
 `chmod 600 api-key && sudo chown 10001 api-key`.
 
 In production, pin a release rather than tracking `latest` (every release is published as its
-own tag, such as `airpipeio/agent:3.23.1`; see the
+own tag, `airpipeio/agent:X.Y.Z`; see the
 [tags](https://hub.docker.com/r/airpipeio/agent/tags)), so a container restarting unattended
 cannot quietly pick up a different engine.
 
