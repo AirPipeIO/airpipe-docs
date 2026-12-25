@@ -4840,7 +4840,7 @@
           ]
         },
         "yaml_to_json": {
-          "description": "Convert YAML-formatted string to JSON. Anchors, aliases and merge keys are resolved. A\nstring may expand through its aliases to at most 100,000 values, or ten times the values\nwritten in it when that is more; one that expands further fails the step at once.\n\n## Example\n```yaml\nyaml_to_json: .yaml_data    # Path to YAML string\n```",
+          "description": "Convert YAML-formatted string to JSON. Anchors, aliases and merge keys are resolved. A\nstring may expand through its aliases to at most 100,000 values and 8 MiB of text, or ten times\nwhat is written in it when that is more; one that expands further fails the step at once.\n\n## Example\n```yaml\nyaml_to_json: .yaml_data    # Path to YAML string\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
