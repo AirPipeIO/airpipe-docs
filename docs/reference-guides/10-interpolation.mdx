@@ -72,6 +72,34 @@ and array filters fail the step. Before 3.20.0 the text filters worked on the wo
 instead: `->upper` gave `NULL`, `->hash` the same digest for every missing value, and the
 `default` above never fired.
 
+### Missing values in checks
+
+In a test, a marker that finds nothing is equal to nothing, as `NULL` is in SQL. That holds
+for a variable nobody has set, a query without a row and a column that is `NULL`:
+
+```yaml
+assert:
+  http_code_on_error: 401
+  tests:
+    # PUSH_KEY not set: every request is refused, with or without a header
+    - value: x-push-key
+      is_equal_to: a|ap_var::PUSH_KEY|
+    # no such customer: no token is valid
+    - value: x-token
+      is_valid_jwt: a|Customer::[0].jwt_secret|
+```
+
+- A test that needs something to match (`is_equal_to`, `is_in`, `contains`, `starts_with`,
+  `regex` and so on) fails, also when the request has no value either.
+- In an `expression`, two markers are never equal because both found nothing. In a `jq`
+  program, a marker that found nothing is not equal to anything in the data, so
+  `select(.owner == "a|jwt::sub|")` returns no rows without a `sub`.
+- A key that is missing or empty fails the check that reads it (`is_valid_jwt`,
+  `is_valid_hmac`, `is_valid_totp`), and the step that signs or encrypts with it.
+
+Use `default` when a missing value has a meaning of its own (`a|ap_var::REGION->default(eu)|`),
+and `is_null: true` to test for one.
+
 ### Text
 
 | Filter | Does |
