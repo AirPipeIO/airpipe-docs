@@ -57,7 +57,7 @@ leaves every other request running:
 |---|---|---|
 | Run time | 10 seconds | `AIRPIPE__JQ_TIMEOUT_MS` |
 | Recursion | no limit of its own: it ends at the run time or the memory | |
-| Nesting of the program's text | 1,000 expressions inside each other; long pipes, paths and lists do not count | `AIRPIPE__JQ_MAX_PROGRAM_DEPTH` |
+| Nesting of the program's text | 1,000 expressions inside each other; long pipes, paths and lists do not count | `AIRPIPE__JQ_MAX_PROGRAM_DEPTH`, up to 8,000 |
 | Length of the program's text | 16 MB | |
 | Nesting of the result | 127 levels, the same as any JSON the engine reads | `AIRPIPE__JQ_MAX_RESULT_DEPTH` |
 | Memory | 256 MB, plus 4 times what the step's input takes in memory | `AIRPIPE__JQ_MEMORY_FLOOR_MB`, `AIRPIPE__JQ_MEMORY_INPUT_MULTIPLE` |
@@ -86,9 +86,10 @@ change what the program does. A marker outside a string is inserted into the pro
 the engine logs a warning for each one at startup.
 
 On a self-hosted engine, set a variable in the engine's environment (or the `--dotenv` file it is
-started with) and restart it. `AIRPIPE__WORKER_STACK_MB` is read before the engine reads its
-arguments, so set that one in the environment itself. A value the engine cannot use is logged as a
-warning and the default applies.
+started with) and restart it. A value the engine cannot use is logged as a warning and the default
+applies. If you raise the nesting to several thousand, raise `AIRPIPE__WORKER_STACK_MB` (16 by
+default) with it, since each level can take 1 KB of a thread's stack. The engine reads that one
+before its arguments, so set it in the environment itself.
 
 ## Limits on input {#input-limits}
 
