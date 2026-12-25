@@ -152,10 +152,19 @@ Things to know when a check decides who gets in:
   whether two values differ: with a missing value there is nothing to differ from.
 - A `run_on_assertion` or a test of `conditional_input` that cannot be answered without the
   missing value (is a key that was not sent different from one that is not set?) neither runs
-  the step nor skips it. The step fails with the status of the test, of the guard or of its own
-  `assert`, or with 500, and so does each later step that reads it. A step that only waits for it
-  with `depends_on` still runs. Give the marker a `default(...)` where a missing value has an
-  answer.
+  the step nor skips it. The request ends there: no later step runs, and the answer shows no
+  other step. Its status is that of the test, of the guard, of the step's own `assert` or of its
+  `response_on_success`, whichever is an error, or 500. Give the marker a `default(...)` where a
+  missing value has an answer.
+- Two missing values do not match, so a step that runs when two values are equal is skipped
+  (`"a|body::coupon|" == "a|Promo::[0].code|"`, no code sent and no promotion). Neither do they
+  differ, unless one is a variable or a secret, so a step that writes what has changed is
+  skipped as well (`a|body::phone| != a|User::[0].phone|`).
+- That holds for a step on which nothing depends. The request ends as above when the step has an
+  `assert`, a `response_on_success` or a `response_on_error`, or when another step or the
+  `response` reads what it came to. A step that takes a discount off an order is read by the
+  order, so test first whether a code was sent (`custom_value: a|body::coupon|` with
+  `is_not_empty: true`) and then whether it matches.
 - An expression that any text passes also passes for `null`: `"a|Session::[0].user_id|" != ""`
   holds without a session. Use `custom_value: a|Session::[0].user_id|` with
   `is_not_empty: true`.
