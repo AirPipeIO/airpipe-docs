@@ -104,11 +104,12 @@ conditions of `filter`:
 An `expression` and a `jq` program follow the same rule for variables, secrets and the results
 of earlier steps. A field that the request does not have is `null` in them, so an optional
 field needs no extra care (`len("a|body::name|") <= 80`). The exception is a `jq` program that
-compares it with the data or with another marker: `.api_key == "a|body::key|"` fails when the
-key was not sent.
+compares it with the data or with a variable, a secret or an earlier step:
+`.api_key == "a|body::key|"` fails when the key was not sent. Two fields of the request that
+were both left out are equal.
 
-A program can always ask whether something is there, by comparing the marker with a word that
-it writes out:
+A program can ask whether something is there, by comparing the marker with a word that it writes
+out. In `jq`, `a|body::max| // 100` and `if a|body::max| then` see a `null` too:
 
 ```yaml
 tests:
@@ -135,6 +136,13 @@ tests:
   # no session, or one that says nothing of an end: refused.
   # A session whose expires_at is NULL has no end, and passes
   - expression: '"a|Session::[0].expires_at|" > "a|timestamp:datetimeutctz|"'
+  # no such door: refused. A min_level that is NULL is no limit, and passes
+  - action: Badge
+    jq: '.level >= a|Door::[0].min_level|'
+    is_equal_to: true
+  # a customer without a usage row has used nothing: say so
+  - jq: 'a|Usage::[0].count->default(0)| < 100'
+    is_equal_to: true
 ```
 
 Things to know when a check decides who gets in:
@@ -153,7 +161,8 @@ Things to know when a check decides who gets in:
   is `Bearer null` from then on, so write it in the check (`is_equal_to: Bearer a|ap_var::TOKEN|`).
 - An empty text in a column or a header is a value, and equal to another empty text. Test a
   field that must be there with `is_not_empty: true` as well.
-- A program with a missing value that nests more than 1,000 levels deep fails its check.
+- A program with a marker for a variable, a secret or an earlier step that nests more than 1,000
+  levels deep fails its check.
 
 ### Text
 
