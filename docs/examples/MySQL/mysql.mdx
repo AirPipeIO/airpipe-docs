@@ -28,6 +28,31 @@ View the quickstart tutorial [here.](/docs/tutorial/database-to-api-querying)
 
 For prices in a `FLOAT` column see [prices and other decimals](/docs/features/databases#prices-and-other-decimals).
 
+## Dates and times
+
+| Column | Arrives as |
+|---|---|
+| `DATE` | `2026-01-02` |
+| `DATETIME`, `TIMESTAMP` | `2026-01-02T03:04:05Z` |
+| `TIME` | `03:04:05` |
+
+A value sent back as it arrived finds its row: `WHERE created_at = ?`.
+
+Columns with fractions of a second, such as `DATETIME(6)`, arrive in whole seconds. Ask for the fraction in
+the query, and the value finds its row. For a `TIME(6)` column use `TIME_FORMAT(opens_at, '%H:%i:%s.%f')`.
+
+```sql
+SELECT id, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS created_at FROM orders
+```
+
+To store a value in a `DATETIME` or `TIMESTAMP` column, write it without the `Z`:
+
+```sql
+INSERT INTO archive (id, created_at) VALUES (?, REPLACE(?, 'Z', ''))
+```
+
+A `DATE` and a `TIME` are stored as they arrived.
+
 ## Everything since the last run
 
 This config looks for new orders every five minutes and sends each one on once:
