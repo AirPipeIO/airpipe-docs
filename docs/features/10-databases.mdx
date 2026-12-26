@@ -34,3 +34,18 @@ interfaces:
 
 Full connection options and the `document_operation` block are in the
 [Databases reference](/docs/reference/inputs-database).
+
+## Prices and other decimals
+
+A `DECIMAL` or `numeric` column arrives as text with every digit it has: `"19.99"`.
+
+A 4-byte float (`FLOAT` in MySQL, `real` in SQL Server and Postgres) arrives as the number the
+database compares it as, so `19.99` is `19.989999771118164`. That number finds its row again when you
+send it back as a parameter. For a price that people read, use a `DECIMAL` column, or ask for the form
+you want in the query:
+
+| Database | As text, `"19.99"` | As a number, `19.99` |
+|---|---|---|
+| MySQL | `CAST(price AS DECIMAL(10,2))` | `ROUND(price, 2)` |
+| SQL Server | `CAST(price AS decimal(10,2))` | `ROUND(price, 2)` |
+| Postgres | `price::numeric(10,2)` | `round(price::numeric, 2)::float8` |

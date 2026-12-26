@@ -25,3 +25,70 @@ For all available `database` options see [database inputs](/docs/reference/input
 ## Querying
 
 View the quickstart tutorial [here.](/docs/tutorial/database-to-api-querying)
+
+For prices in a `FLOAT` column see [prices and other decimals](/docs/features/databases#prices-and-other-decimals).
+
+## Everything since the last run
+
+This config looks for new orders every five minutes and sends each one on once:
+
+```yaml title="Send new orders on"
+name: shop-orders
+
+global:
+  databases:
+    shop:
+      driver: mysql
+      conn_string: a|env::SHOP_DATABASE_URL|
+
+interfaces:
+  new-orders:
+    output: http
+    method: POST
+    schedule:
+      cron: "*/5 * * * *"
+      enabled: true
+    actions:
+      - name: Last
+        state:
+          get:
+            key: last_order
+            default: 0
+
+      - name: Orders
+        run_when_succeeded: [Last]
+        database: shop
+        query: SELECT id, total, created_at FROM orders WHERE id > ? ORDER BY id LIMIT 500
+        params:
+          - a|Last::value|
+
+      - name: SendOn
+        run_when_succeeded: [Orders]
+        run_on_assertion:
+          tests:
+            - action: Orders
+              value: count()
+              is_greater_than: 0
+        http:
+          url: a|env::ORDERS_HOOK_URL|
+          method: POST
+          body: a|Orders|
+
+      - name: Remember
+        run_when_succeeded: [SendOn]
+        state:
+          set:
+            key: last_order
+            value: a|Orders::jq::.[-1].id|
+```
+
+- The `id` has to grow with each order, as an `AUTO_INCREMENT` column does. When there are more than 500
+  new orders, the next runs send the rest.
+- `SendOn` and `Remember` are skipped when there is no new order.
+- `last_order` is written after the orders were sent. When sending fails, the next run sends the same
+  orders again.
+- MySQL gives an order its `id` when it is inserted and shows it when its transaction ends. When your
+  transactions take a while, leave out the last minute: `WHERE id > ? AND created_at < NOW() - INTERVAL 1
+  MINUTE`.
+
+The [durable state](/docs/configuration/state) page says where the key is kept.
