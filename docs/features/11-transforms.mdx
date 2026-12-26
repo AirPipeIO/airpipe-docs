@@ -106,6 +106,8 @@ that names the limit.
 | JSON paths | 64 levels of filters (`[?...]`), parentheses and function calls; 50,000,000 steps; 256 MB for what a path finds, besides the size of the document |
 | `math` expressions | 1,000 brackets and operators, 4,096 characters outside strings and comments, and 64 MiB built while evaluated (see [Expressions](/docs/reference/asserts#expressions)) |
 | `flatten` | 1,000,000 values and 64 MB of keys in the result of one step, from data at most 127 levels deep |
+| Values that steps put into one another: `move_attributes`, `add_attribute`, `json_output`, `state` | 1,000 levels of nesting |
+| `move_attributes` to an item of a list | 10,000 empty places in front of the item, and as many more as the lists behind a `*` in the source path have items |
 
 `parse_pdf` gives the text line by line. What stands on one line of the page is put together, so a
 value comes after its label also where the file draws all labels first. The lines come in the order
