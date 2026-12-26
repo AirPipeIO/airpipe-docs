@@ -240,3 +240,13 @@ Posting `[{"id": 2, "status": "new"}, {"id": 1, "status": "new"}]` when order `1
 answers `409`, with `error` `lookup 'Import': 1 of 2 item(s) failed; the first: ...`.
 `lookup_partition: true` splits the data into `succeeded` (order `2`) and `failed` (order `1`,
 with its error), so the caller knows which rows to fix.
+
+## Memory
+
+The results of all items stay in memory until the lookup is done. On hosted Air Pipe they may take 384 MB
+together, and on a self-hosted engine [an eighth of its memory](/docs/features/transforms#copies). When
+they reach it, no further item starts and the step fails with a message that says how many items ran.
+Items that already ran are not undone. 100,000 small results take about 120 MB.
+
+Return only the fields you need from the steps inside to keep the results of a large lookup small. What
+`lookup_inherit` hands to the items is copied for those that run at the moment, however many there are.

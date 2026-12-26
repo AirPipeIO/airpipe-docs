@@ -59,6 +59,11 @@ plan can only raise it. Self-hosted sets them through the environment.
 | `max_publish_rate` | 1000 | Publishes per second per connection (token bucket) | `AIRPIPE__RT_MAX_PUBLISH_RATE` |
 | `max_topics` | 100000 | Distinct topics or channels an org uses on a node. Publishing or subscribing to a new name adds one, and a name that has not been used for an hour no longer counts | `AIRPIPE__RT_MAX_TOPICS` |
 
+A WebSocket frame can name several channels. A channel that is named twice in one frame counts once, and
+gets the message once. When the messages of one frame come to more than 256 KB in all, the frame counts
+as one more publish towards `max_publish_rate` for each further 256 KB. One `ws_publish` or
+`mqtt_publish` action may send 512 MB in all, for example 50 KB to each of 10,000 channels.
+
 ## When a limit is reached {#refusals}
 
 A limit only ever holds back the connection and operation that would go over it. Other
