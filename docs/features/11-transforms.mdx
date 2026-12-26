@@ -110,8 +110,9 @@ that names the limit.
 | `nested_transforms` inside one another | 32 times the work of going through the value, or twice as often as there are paths where that is more. Paths whose places lie side by side go through it once each. Paths like `$..name` find places inside places, which multiply with each level |
 | `move_attributes` to an item of a list | 10,000 empty places in front of the item, and as many more as the lists behind a `*` in the source path have items |
 | One value put in many places: `add_attribute` on each row, `replace_values`, whatever is made at all places of one `nested_transforms`, the results of a [lookup](/docs/configuration/interfaces/actions/lookups#memory) | The [copies limit](#copies), and more for data that is large itself |
-| Column names of `parse_csv`, which every row repeats | The [copies limit](#copies), and 64 times the size of the text |
+| Column names of `parse_csv`, which every row repeats | The [copies limit](#copies), and 64 times the size of the text, up to half of the memory (900 MB on hosted Air Pipe) |
 | Column names and empty cells of `parse_xlsx` | 256 MB, and 64 times what the cells hold |
+| Everything `parse_xlsx` reads from one workbook | 32 times the size a document may have, up to a third of the memory. With 2 GB that is enough for 100,000 rows of 26 columns. `limit:` reads fewer rows |
 | `to_csv` | 64,000,000 cells, and 32 for each value the rows have. Only rows that lack nearly all columns of the first one come near it |
 
 ### Values put in many places {#copies}
@@ -126,8 +127,9 @@ fails with a message that names the limit, before it takes the memory.
 
 Where the table above allows more for large data, all copies together end at 450 MB on hosted Air Pipe,
 and at a quarter of its memory on a self-hosted engine: 1 GB with 4 GB of memory, 16 GB with 64 GB.
-What `parse_csv`, `parse_xml`, `yaml_to_json` or `b64_decode_as_json` read from a text inside
-`nested_transforms` is no copy. It may take 64 times the size of the text besides.
+What `parse_csv`, `parse_xml`, `yaml_to_json` or `b64_decode_as_json` read inside `nested_transforms` is
+no copy. It may take 64 times the size of the texts that the step began with, up to half of the memory
+(900 MB on hosted Air Pipe). Three files of 5 MB of CSV need about 500 MB as rows.
 
 ### Time
 
