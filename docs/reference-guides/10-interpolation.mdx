@@ -166,8 +166,8 @@ Things to know when a check decides who gets in:
   order, so test first whether a code was sent (`custom_value: a|body::coupon|` with
   `is_not_empty: true`) and then whether it matches.
 - In a `lookup`, a step also counts as read when something takes values out of what the loop came
-  to, or tests it. Storing or returning the whole result, counting its items and taking another
-  step by its name (`a|Loop::[0].data.Fetch.id|`) do not count.
+  to, or tests it. Storing the whole result in a column, returning it, counting its items and
+  taking another step by its name (`a|Loop::[0].data.Fetch.id|`) do not count.
 - An expression that any text passes also passes for `null`: `"a|Session::[0].user_id|" != ""`
   holds without a session. Use `custom_value: a|Session::[0].user_id|` with
   `is_not_empty: true`.
