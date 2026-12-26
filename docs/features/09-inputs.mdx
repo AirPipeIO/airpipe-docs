@@ -17,6 +17,10 @@ source.
 | `command` | Run CLI tools, scripts, `curl` | [Command](/docs/reference/inputs-command) |
 | `email` | Send email over SMTP | [Email](/docs/reference/inputs-email) |
 
+On hosted Air Pipe an `http` action reads up to 100 MB, all pages of a paginated
+request together, and fails when the server sends more. A self-hosted engine has
+no such limit.
+
 Select request data or an earlier action's output with the closed marker form:
 
 ```yml
