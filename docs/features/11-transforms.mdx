@@ -126,6 +126,8 @@ fails with a message that names the limit, before it takes the memory.
 
 Where the table above allows more for large data, all copies together end at 450 MB on hosted Air Pipe,
 and at a quarter of its memory on a self-hosted engine: 1 GB with 4 GB of memory, 16 GB with 64 GB.
+What `parse_csv`, `parse_xml`, `yaml_to_json` or `b64_decode_as_json` read from a text inside
+`nested_transforms` is no copy. It may take 64 times the size of the text besides.
 
 ### Time
 
