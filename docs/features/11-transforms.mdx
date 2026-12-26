@@ -121,13 +121,19 @@ often decides how large the value is and how many lines there are, so 100 KB of 
 several GB. The copies one step makes may therefore take up to 384 MB on hosted Air Pipe. A self-hosted
 engine allows an eighth of the memory it has (of the machine, the container or `ulimit -v`), and no less
 than 384 MB when it has 1.5 GB or more. Putting the terms (20 KB) into each of 10,000 letters takes 200
-MB. A step that needs more fails with a message that names the limit, before it takes the memory.
+MB. Quotes and line ends count twice, as an answer writes them with two signs. A step that needs more
+fails with a message that names the limit, before it takes the memory.
+
+Where the table above allows more for large data, all copies together end at 450 MB on hosted Air Pipe,
+and at a quarter of its memory on a self-hosted engine: 1 GB with 4 GB of memory, 16 GB with 64 GB.
 
 ### Time
 
 A step's [`timeout`](/docs/reference/actions#example-action-timeout) covers its `post_transforms` as well.
 A step with [`only_new`](/docs/reference/actions#example-action-only-new) is the exception: its records are
 marked as handled when they are picked, so its transforms always run to the end and no record is lost.
+
+### Documents, paths and hashes
 
 `parse_pdf` gives the text line by line. What stands on one line of the page is put together, so a
 value comes after its label also where the file draws all labels first. The lines come in the order
