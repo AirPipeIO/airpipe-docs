@@ -107,6 +107,7 @@ that names the limit.
 | `math` expressions | 1,000 brackets and operators, 4,096 characters outside strings and comments, and 64 MiB built while evaluated (see [Expressions](/docs/reference/asserts#expressions)) |
 | `flatten` | 1,000,000 values and 64 MB of keys in the result of one step, from data at most 127 levels deep |
 | Values that steps put into one another: `move_attributes`, `add_attribute`, `json_output`, `state` | 1,000 levels of nesting |
+| `nested_transforms` inside one another | 32 times the work of going through the value, or twice as often as there are paths where that is more. Paths whose places lie side by side go through it once each. Paths like `$..name` find places inside places, which multiply with each level |
 | `move_attributes` to an item of a list | 10,000 empty places in front of the item, and as many more as the lists behind a `*` in the source path have items |
 
 `parse_pdf` gives the text line by line. What stands on one line of the page is put together, so a
