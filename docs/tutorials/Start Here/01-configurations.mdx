@@ -10,7 +10,7 @@ Configurations are a key component to using the platform.
 They are:
 
 - Simple `YAML` files that can be deployed in hosted and self hosted modes
-    - YAML anchors, aliases and merge keys (`&defaults`, `*defaults`, `<<: *defaults`) work as usual. A file may expand through its aliases to at most 100,000 values and 8 MiB of text, or ten times what is written in it when that is more; one that expands further is refused with a message naming the file and where in it. The same 8 MiB apply to its tags, with the prefixes that `%TAG` lines give them, and a document may have at most 100 `%TAG` lines.
+    - YAML anchors, aliases and merge keys (`&defaults`, `*defaults`, `<<: *defaults`) work as usual. A file may expand through its aliases to at most 100,000 values and 8 MiB of text, or ten times what is written in it when that is more; one that expands further is refused with a message naming the file and where in it. The same 8 MiB apply to its tags, with the prefixes that `%TAG` lines give them, and a document may be nested up to 128 levels deep.
 - Can contain multiple interfaces, and each interface can have multiple actions
 - Interfaces can serve outputs such as `HTTP` commonly
 - Actions can be used to fetch, retrieve, transform & extract data and act as a workflows
