@@ -117,3 +117,35 @@ interfaces:
   MINUTE`.
 
 The [durable state](/docs/configuration/state) page says where the key is kept.
+
+## Binary columns
+
+A value of a `BINARY`, `VARBINARY` or `BLOB` column that is text arrives as that text, for example a
+password's hash or JSON. All other bytes arrive as hexadecimal: `0x6ccd780cbaba102695645b8c656024db`.
+
+The bytes of an id are random, so now and then one of them is valid text (about 1 in 15,000 for a
+version 4 UUID). Ask for ids in the form you want, and all of them have it:
+
+```sql
+SELECT BIN_TO_UUID(id) AS id, HEX(token) AS token FROM sessions
+```
+
+To find a row by such a value, turn it into bytes again:
+
+| Read as | Send back with |
+|---|---|
+| `0x6ccd…` | `WHERE id = UNHEX(SUBSTR(?, 3))` |
+| `HEX(id)` | `WHERE id = UNHEX(?)` |
+| `BIN_TO_UUID(id)` | `WHERE id = UUID_TO_BIN(?)` |
+
+`BIN_TO_UUID` and `UUID_TO_BIN` are functions of MySQL 8 and later.
+
+Other columns that MySQL sends as bytes:
+
+| Column | Arrives as | In the query |
+|---|---|---|
+| `TINYINT(1)`, `BOOL` | `1` or `0` | |
+| `BIT(1)` to `BIT(7)` | one character | `flag + 0` gives the number |
+| `BIT(8)` and wider | hexadecimal, `0x0801` | `flags + 0` gives the number, which another `BIT` column takes |
+| `GEOMETRY`, `POINT` and others | hexadecimal | `ST_AsGeoJSON(place)` gives JSON, `ST_AsText(place)` gives `POINT(1 2)` |
+| `VECTOR` | has to be converted | `VECTOR_TO_STRING(embedding)` gives `[1.00000e+00,2.50000e+00]` |
