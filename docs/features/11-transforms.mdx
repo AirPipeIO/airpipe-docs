@@ -111,7 +111,7 @@ that names the limit.
 | `move_attributes` to an item of a list | 10,000 empty places in front of the item, and as many more as the lists behind a `*` in the source path have items |
 | One value put in many places: `add_attribute` on each row, `replace_values`, whatever is made at all places of one `nested_transforms`, the results of a [lookup](/docs/configuration/interfaces/actions/lookups#memory) | The [copies limit](#copies), and more for data that is large itself |
 | Column names of `parse_csv`, which every row repeats | The [copies limit](#copies), and 64 times the size of the text, up to two thirds of the memory (1,200 MB on hosted Air Pipe) |
-| One `parse_csv`: the file and its rows together | 1,500 MB on hosted Air Pipe, and on a self-hosted engine its memory less 48 MB and a sixty-fourth. The text counts six times. A row of 12 short columns takes about 1.7 KB, so 800,000 of them fit into 1,500 MB |
+| One `parse_csv`: the file and its rows together | 1,500 MB on hosted Air Pipe, and on a self-hosted engine its memory less 48 MB and a sixty-fourth. The text counts five times. A row of 12 short columns takes about 1.7 KB, so 800,000 of them fit into 1,500 MB |
 | Column names and empty cells of `parse_xlsx` | 256 MB, and 64 times what the cells hold |
 | Everything `parse_xlsx` reads from one workbook | 32 times the size a document may have, and three fifths of the memory, where texts count twice. With 2 GB that is enough for 200,000 rows of 26 columns. `limit:` reads fewer rows |
 | `to_csv` | 64,000,000 cells, and 32 for each value the rows have. Only rows that lack nearly all columns of the first one come near it |
