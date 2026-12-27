@@ -135,6 +135,8 @@ memory (1,200 MB on hosted Air Pipe). Three files of 5 MB of CSV need about 500 
 ### Time
 
 A step's [`timeout`](/docs/reference/actions#example-action-timeout) covers its `post_transforms` as well.
+The time is looked at after each transform, and after each place of a `nested_transforms`. A single
+transform that has begun, such as one long jq program, runs to its end first.
 A step with [`only_new`](/docs/reference/actions#example-action-only-new) is the exception: its records are
 marked as handled when they are picked, so its transforms always run to the end and no record is lost.
 
