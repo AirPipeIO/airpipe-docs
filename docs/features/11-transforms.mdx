@@ -113,7 +113,7 @@ that names the limit.
 | Column names of `parse_csv`, which every row repeats | The [copies limit](#copies), and 64 times the size of the text, up to two thirds of the memory (1,200 MB on hosted Air Pipe) |
 | All rows of one `parse_csv`, with the text they come from | Five sixths of the memory (1,500 MB on hosted Air Pipe). A row takes 172 bytes, and 120 for each field besides its name. That is enough for 800,000 rows of 12 columns with short names |
 | Column names and empty cells of `parse_xlsx` | 256 MB, and 64 times what the cells hold |
-| Everything `parse_xlsx` reads from one workbook | 32 times the size a document may have, up to a third of the memory. With 2 GB that is enough for 100,000 rows of 26 columns. `limit:` reads fewer rows |
+| Everything `parse_xlsx` reads from one workbook | 32 times the size a document may have, and three fifths of the memory, where texts count twice. With 2 GB that is enough for 200,000 rows of 26 columns. `limit:` reads fewer rows |
 | `to_csv` | 64,000,000 cells, and 32 for each value the rows have. Only rows that lack nearly all columns of the first one come near it |
 
 ### Values put in many places {#copies}
