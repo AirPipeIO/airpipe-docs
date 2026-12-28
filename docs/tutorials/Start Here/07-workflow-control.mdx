@@ -30,6 +30,7 @@ To control your actions to execute sequential, you can use the `depends_on` work
 name: Tutorial - depends_on - 1
 description: Workflow control
 
+interfaces:
   tutorial/workflow-depends-on:
     output: http
     method: POST
@@ -104,7 +105,7 @@ interfaces:
             - value: email
               is_not_null: true
 
-     - name: CheckParams
+      - name: CheckParams
         input: a|params|
         assert:
           tests:
@@ -143,7 +144,7 @@ interfaces:
             - value: email
               is_not_null: true
 
-     - name: CheckParams
+      - name: CheckParams
         input: a|params|
         assert:
           tests:
@@ -182,7 +183,7 @@ interfaces:
             - value: email
               is_not_null: true
 
-     - name: CheckParams
+      - name: CheckParams
         input: a|params|
         assert:
           tests:

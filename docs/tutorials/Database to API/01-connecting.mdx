@@ -31,7 +31,7 @@ global:
     main: # identifier to use with each action
       driver: postgres
       conn_string: |
-        postgresql://my_pg_user:my_pg_pass@200.100.50.9:5432?connect_timeout=10"
+        postgresql://my_pg_user:my_pg_pass@200.100.50.9:5432?connect_timeout=10
 ```
 
 ## Connecting with parameters
@@ -46,5 +46,5 @@ global:
       user: my_pg_user
       pass: my_password
       host: "200.100.50.9"
-      port: "5432"
+      port: 5432
 ```

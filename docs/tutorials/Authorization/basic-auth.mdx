@@ -103,7 +103,7 @@ global:
     main: 
       driver: postgres
       conn_string: | # update to your own connection string
-        postgresql://a|env::POSTGRES_USER|:a|env::POSTGRES_PASS|@a|env::POSTGRES_HOST|?connect_timeout=10"
+        postgresql://a|env::POSTGRES_USER|:a|env::POSTGRES_PASS|@a|env::POSTGRES_HOST|?connect_timeout=10
 
 interfaces: 
   auth/basic:

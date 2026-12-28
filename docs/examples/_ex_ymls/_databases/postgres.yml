@@ -5,7 +5,7 @@ global:
     main: # identifier to use with each action
       driver: postgres
       conn_string: |
-        postgresql://a|env::POSTGRES_USER|:a|env::POSTGRES_PASS|@a|env::POSTGRES_HOST|?connect_timeout=10"
+        postgresql://a|env::POSTGRES_USER|:a|env::POSTGRES_PASS|@a|env::POSTGRES_HOST|?connect_timeout=10
 
     # Optionally define the user, pass, host and port instead of connection string
     # main:

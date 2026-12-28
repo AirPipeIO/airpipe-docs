@@ -51,8 +51,10 @@ export function closeMarkers(text) {
   // when the body is followed by any of those, backtracking cannot satisfy the
   // lookahead, so the marker is left as-is. It only fires when the char after
   // the full marker is a true terminator (whitespace, quote, `/`, `,`, EOL, …).
+  // `[` belongs to the body as well (`a|Step::body.data[0].id|`), and a marker with a jq
+  // program (`a|Step::jq::if .x then 1 else 2 end|`) is always closed and may hold spaces.
   return String(text).replace(
-    /(?<![\w])a\|([A-Za-z_][A-Za-z0-9_.:\-]*(?:->[A-Za-z0-9_]+(?:\([^)|]*\))?)*)(?![A-Za-z0-9_.:|>()\-])/g,
+    /(?<![\w])a\|(?![A-Za-z_][A-Za-z0-9_.\-]*(?:::[A-Za-z0-9_.\-]+)*::jq::)([A-Za-z_][A-Za-z0-9_.:\-]*(?:->[A-Za-z0-9_]+(?:\([^)|]*\))?)*)(?![A-Za-z0-9_.:|>()\-[])/g,
     "a|$1|"
   );
 }
