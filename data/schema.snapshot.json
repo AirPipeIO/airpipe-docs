@@ -4996,7 +4996,7 @@
           ]
         },
         "encode_uri": {
-          "description": "URI-encode an entire URL string.\n\n## Example\n```yaml\nencode_uri: .url    # Path to URL to encode\n```",
+          "description": "URI-encode an entire URL string.\n\n## Example\n```yaml\nencode_uri: url    # Path to URL to encode\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
@@ -5007,7 +5007,7 @@
           ]
         },
         "encode_uri_component": {
-          "description": "URI-encode a single component of a URL.\n\n## Example\n```yaml\nencode_uri_component: .search_query    # Path to component to encode\n```",
+          "description": "URI-encode a single component of a URL.\n\n## Example\n```yaml\nencode_uri_component: search_query    # Path to component to encode\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
@@ -5018,7 +5018,7 @@
           ]
         },
         "decode_uri": {
-          "description": "URI-decode an encoded URL string.\n\n## Example\n```yaml\ndecode_uri: .encoded_url    # Path to encoded URL\n```",
+          "description": "URI-decode an encoded URL string.\n\n## Example\n```yaml\ndecode_uri: encoded_url    # Path to encoded URL\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
@@ -5029,7 +5029,7 @@
           ]
         },
         "decode_uri_component": {
-          "description": "URI-decode a single component of an encoded URL.\n\n## Example\n```yaml\ndecode_uri_component: .encoded_param    # Path to encoded component\n```",
+          "description": "URI-decode a single component of an encoded URL.\n\n## Example\n```yaml\ndecode_uri_component: encoded_param    # Path to encoded component\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
@@ -5040,7 +5040,7 @@
           ]
         },
         "generate_slug": {
-          "description": "Generate a URL-friendly slug from a string.\n\n## Example\n```yaml\ngenerate_slug: .title    # Path to text to convert to slug\n```",
+          "description": "Generate a URL-friendly slug from a string.\n\n## Example\n```yaml\ngenerate_slug: title    # Path to text to convert to slug\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/TransformConfig"
