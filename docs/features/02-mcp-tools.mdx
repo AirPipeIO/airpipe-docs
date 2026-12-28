@@ -368,11 +368,13 @@ interfaces:
               is_not_null: true
               is_valid_jwt:
                 - secret: a|env::API_TOKEN_SECRET|             # the tokens you hand out
-                  aud: https://mcp.acme.com/mcp
                 - jwks_url: https://acme.us.auth0.com/.well-known/jwks.json
                   iss: https://acme.us.auth0.com/
                   aud: https://mcp.acme.com/mcp
 ```
+
+The entry for your own tokens names no `aud`, so it takes them whether they carry one or not. Add
+`aud` there only when every token you have handed out has it.
 
 With it on:
 
