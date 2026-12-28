@@ -64,6 +64,36 @@ With order `1` in the table, `{"id": 1}` answers `200` and `{"id": 99}` answers 
 Before 3.19.0 that was a `404` as well, telling the caller the order did not exist; on a token
 lookup it was a `401`, signing the caller out.
 
+## Checking a key {#checking-a-key}
+
+To compare what the caller sent with a key that only you know, read the value with `pointer:` and
+set `hide_errors: true` on the action:
+
+```yml
+  reports/run:
+    output: http
+    method: POST
+    actions:
+      - name: CheckKey
+        input: a|headers|
+        hide_data_on_success: true
+        hide_errors: true
+        assert:
+          http_code_on_error: 401
+          tests:
+            - pointer: /x-api-key
+              is_equal_to: a|ap_var::REPORTS_KEY|
+      - name: Run
+        run_when_succeeded: [CheckKey]
+        json_output: '{"started": true}'
+```
+
+A wrong key and a missing one both answer `401`, and the right one answers `200`. A failed test
+normally puts a message into `errors` that names what it expected; `hide_errors: true` on the
+action leaves out `errors` and the assert's `error_message`. With `pointer:` the check is not part
+of the request schema either, which the docs page and MCP tools show to their readers. Do the same
+wherever a check on `a|headers|`, `a|body|` or `a|params|` compares with a variable or a secret.
+
 ## Missing fields
 
 A check that cannot read its field fails: there is nothing there to match. With no

@@ -134,10 +134,11 @@ interfaces:
       - name: OnlyMyBackend
         input: a|headers|
         hide_data_on_success: true
+        hide_errors: true
         assert:
           http_code_on_error: 401
           tests:
-            - value: x-push-key
+            - pointer: /x-push-key
               is_not_empty: true
               is_equal_to: a|ap_var::PUSH_KEY|
       - name: Push
@@ -148,7 +149,9 @@ interfaces:
 ```
 
 `PUSH_KEY` is a [variable](/docs/configuration/managed-variables) you set, and your backend sends it in the
-`x-push-key` header. Without that check anyone could push to your pages.
+`x-push-key` header. Without that check anyone could push to your pages. `pointer:` and
+`hide_errors: true` keep the key itself out of the answer to a wrong one, see
+[Checking a key](/docs/reference/asserts#checking-a-key).
 
 Live updates on a web page, with nothing secret in the browser:
 

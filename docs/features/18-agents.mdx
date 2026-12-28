@@ -109,6 +109,9 @@ many turns are replayed.
 at run time, so the model is offered whatever the server currently publishes. A name that
 collides with one of your tools is refused rather than silently shadowed.
 
+Put the key of an MCP server in `headers`, not in its `url`. The answer of the step names the
+server of each tool the model called, so an address with a key in it would show the key.
+
 ## The loop is bounded
 
 `max_iterations` (default 4, ceiling 12) caps the model round trips. Each iteration is one model
