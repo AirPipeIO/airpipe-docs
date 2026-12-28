@@ -63,11 +63,16 @@ actions:
       id: a|body::event_id|
       ttl: "24h"
 - name: Handle
-  input: a|Dedupe::was_new|
-  assert:
+  depends_on: [Dedupe]
+  run_on_assertion:
     tests:
-      - value: a|Dedupe::was_new|
+      - action: Dedupe
+        value: was_new
         is_equal_to: true
+  input: a|body|
   # ... process the new event
 ```
+
+An event that was seen before still answers 200: `Handle` is skipped, and its message is
+`skipped: condition not met`.
 
