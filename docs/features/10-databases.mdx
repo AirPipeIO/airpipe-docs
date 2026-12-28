@@ -35,6 +35,41 @@ interfaces:
 Full connection options and the `document_operation` block are in the
 [Databases reference](/docs/reference/inputs-database).
 
+## Values from a request
+
+In SQL, a value from a request goes into `params`, as in the example above, and never into the query's
+text.
+
+In a `document_operation`, write the filter as YAML and check that the value is a text before you use
+it. A JSON body can hold an object where you expect a name, and MongoDB reads an object such as
+`{"$ne": null}` as an operator that matches every document.
+
+```yml
+actions:
+  - name: CheckBody
+    input: a|body|
+    assert:
+      http_code_on_error: 400
+      tests:
+        - value: name
+          is_not_null: true
+          is_string: true
+
+  - name: FindCustomer
+    run_when_succeeded: [CheckBody]
+    database: main
+    document_operation:
+      database: shop
+      collection: customers
+      operation: findOne
+      filter:
+        name: a|CheckBody::name|
+```
+
+If you write a filter, a pipeline or a request body as one JSON text, put `json_escape` on each value
+inside quotes: `'{"name": "a|CheckBody::name->json_escape|"}'`. A quotation mark in the value then stays
+part of the value.
+
 ## Prices and other decimals
 
 A `DECIMAL` or `numeric` column arrives as text with every digit it has: `"19.99"`.

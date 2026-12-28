@@ -17,9 +17,11 @@ interfaces:
       - name: CheckBody
         input: a|body|
         assert:
+          http_code_on_error: 400
           tests:
             - value: name
               is_not_null: true
+              is_string: true
 
       - name: MongoQuery
         run_when_succeeded:
@@ -29,4 +31,5 @@ interfaces:
           database: sample_analytics
           collection: customers
           operation: findOne
-          filter: '{"name": "a|body::name|"}'
+          filter:
+            name: a|CheckBody::name|

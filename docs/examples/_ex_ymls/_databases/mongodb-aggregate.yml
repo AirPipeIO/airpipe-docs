@@ -17,9 +17,11 @@ interfaces:
       - name: CheckBody
         input: a|body|
         assert:
+          http_code_on_error: 400
           tests:
             - value: starts_with
               is_not_null: true
+              regex: "^[A-Za-z0-9_-]+$"
 
       - name: MongoQuery
         run_when_succeeded:
@@ -29,20 +31,13 @@ interfaces:
           database: sample_analytics
           collection: customers
           operation: aggregate
-          pipeline: |
-            [ {
-                "$match": {
-                  "username": { "$regex": "^a|CheckBody::starts_with|", "$options": "i" }
-                }
-              },
-              {
-                "$project": {
-                  "_id": 1,
-                  "username": 1,
-                  "email": 1
-                }
-              },
-              {
-               "$limit": 30
-              }
-            ]
+          pipeline:
+            - $match:
+                username:
+                  $regex: ^a|CheckBody::starts_with|
+                  $options: i
+            - $project:
+                _id: 1
+                username: 1
+                email: 1
+            - $limit: 30

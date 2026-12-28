@@ -3,7 +3,7 @@ description: use any mongodb operation
 
 global:
   databases:
-    main: 
+    main:
       driver: mongodb
       conn_string: |
         mongodb+srv://someUser:somePass@bob-perf.hello.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
@@ -14,24 +14,53 @@ interfaces:
     output: http
 
     actions:
+      - name: CheckBody
+        input: a|body|
+        assert:
+          http_code_on_error: 400
+          tests:
+            - value: name
+              is_not_null: true
+              is_string: true
+
       - name: MongoQuery
+        run_when_succeeded:
+          - previous
         database: main
         document_operation:
           database: sample_analytics
           collection: customers
           operation: findOne
-          filter: '{"name": "a|body::name|"}'
+          filter:
+            name: a|CheckBody::name|
 
   mongodb/update:
     method: POST
     output: http
 
     actions:
+      - name: CheckBody
+        input: a|body|
+        assert:
+          http_code_on_error: 400
+          tests:
+            - value: name
+              is_not_null: true
+              is_string: true
+            - value: status
+              is_not_null: true
+              is_boolean: true
+
       - name: MongoQuery
+        run_when_succeeded:
+          - previous
         database: main
         document_operation:
           database: sample_analytics
           collection: customers
           operation: updateOne
-          filter: '{"name": "a|body::name|"}'
-          update: '{"$set": {"active": a|body::status|}}'
+          filter:
+            name: a|CheckBody::name|
+          update:
+            $set:
+              active: a|CheckBody::status|
