@@ -140,6 +140,19 @@ other checks are not run; when it is present, they are:
 
 `{}` and `{"filename": "app.yml"}` answer `200`; `{"filename": "app.exe"}` answers `400`.
 
+## Values of another action {#another-action}
+
+To check a value that an earlier action came to, name it with `custom_value`, and wait for that
+action with `depends_on` (or `run_when_succeeded`). Until it has finished, the value is null.
+
+```yml
+depends_on: [FetchUser]   # on the action, so that FetchUser has finished
+assert:
+  tests:
+    - custom_value: a|FetchUser::email|
+      is_not_null: true
+```
+
 ## Text checks take text
 
 `starts_with`, `ends_with` and their `not_` forms compare text, and so do `contains` and
