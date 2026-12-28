@@ -108,6 +108,9 @@ interfaces:
 
       - name: GetUserDetails
         run_when_succeeded: [ LoginBody ]
+        # the row has the password hash: keep it out of every answer
+        hide_data_on_success: true
+        hide_data_on_error: true
         database: main
         query: SELECT email, password, verified FROM users WHERE email = $1;
         params: [a|LoginBody::email|] 
