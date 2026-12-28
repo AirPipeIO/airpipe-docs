@@ -705,7 +705,7 @@
           ]
         },
         "input_fallbacks": {
-          "description": "Alternative input sources to try if the primary input is not available.\n\n## Example\n```yaml\ninput_fallbacks:\n  - a|header::Authorization|\n  - a|params::token|\n```",
+          "description": "Sources to try, in order, when `input` names another step and there is nothing in it (null or an empty list). The first one that has something is used. They are not tried when `input` reads the request itself, such as `a|body::token|`.\n\n## Example\n```yaml\ninput: a|Saved::value|\ninput_fallbacks:\n  - a|headers::authorization|\n  - a|params::token|\n```",
           "type": [
             "array",
             "null"
