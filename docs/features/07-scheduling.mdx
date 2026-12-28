@@ -55,17 +55,32 @@ that hour is over, and when its hour comes twice, the first time.
 
 ## Retries
 
-Scheduled runs retry independently of action-level retries:
+Set `retry` on the step that may fail. It works in a scheduled run as it does in a request:
 
 ```yaml
-schedule:
-  cron: "*/15 * * * *"
-  enabled: true
-  max_attempts: 3
-  retry_backoff_seconds: 60      # first backoff
-  retry_backoff_multiplier: 2.0  # doubles each attempt
-  max_backoff_seconds: 3600      # cap
+name: nightly-sync
+interfaces:
+  nightlySync:
+    schedule:
+      cron: "0 2 * * *"
+      enabled: true
+    actions:
+      - name: FetchOrders
+        retry:
+          attempts: 3
+          delay: 1000              # milliseconds, then twice as long each time
+          exponential_backoff: true
+          max_delay: 30000
+        http:
+          url: https://api.example.com/orders
 ```
+
+Only that step runs again, so nothing that earlier steps did is repeated. The
+[reference](../reference/03-actions.md#what-retry-repeats) says which failures are retried. If the step
+still fails, the job runs again at its next due time.
+
+The fields `max_attempts`, `retry_backoff_seconds`, `retry_backoff_multiplier` and `max_backoff_seconds` of
+a schedule are accepted, but they do not start a failed run again. Use `retry` on the step instead.
 
 :::note
 `timezone` and `cron` are validated when the config loads: an invalid zone or
