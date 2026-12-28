@@ -37,7 +37,7 @@ validated.
 | Type | What it is | Where you reference it |
 |------|------------|------------------------|
 | `Database` | A database connection | a `global.databases.<name>` value |
-| `Assert` (Auth) | An auth / validation assertion set | an action's or interface's `assert` value |
+| `Assert` (Auth) | An auth / validation assertion set | an action's `assert` value |
 | `Action` | A reusable action | a **list item** in an `actions` list |
 | `NetworkPolicy` | A network access‑control policy | a `network` value (config‑wide or per‑interface) |
 
@@ -77,7 +77,8 @@ An `Assert` (auth) module:
 error_message: unauthorized
 http_code_on_error: 401
 tests:
-  - value: a|header::authorization|
+  - value: authorization        # the action that uses it reads `input: a|headers|`
+    is_authorization: true
     is_valid_jwt:
       jwks_url: https://your-idp/.well-known/jwks.json
 ```
@@ -90,11 +91,13 @@ name: CheckOrgAccess
 run_when_succeeded: [ValidateJwt, CheckBody]
 input: a|ValidateJwt|
 hide_data_on_success: true
+hide_data_on_error: true
 assert:
   error_message: you are not a member of this organization
   http_code_on_error: 403
   tests:
-    - value: orgs.a|CheckBody::organization_uuid|
+    # `jwt_claims` holds the claims of the token; this one lists the caller's organizations
+    - value: jwt_claims.orgs.a|CheckBody::organization_uuid|
       is_not_null: true
 ```
 
@@ -128,14 +131,31 @@ global:
 
 interfaces:
   create-order:
-    assert: a|module::standard-jwt|    # an Assert (auth) module
+    method: POST
+    output: http
     network: a|module::org-policy|     # a NetworkPolicy module
     actions:
+      - name: ValidateJwt
+        input: a|headers|
+        hide_data_on_success: true     # keep the caller's token out of the response
+        hide_data_on_error: true
+        assert: a|module::standard-jwt|    # an Assert (auth) module
+      - name: CheckBody
+        input: a|body|
+        assert:
+          http_code_on_error: 400
+          tests:
+            - value: organization_uuid
+              is_not_null: true
       - a|module::check-org-access|    # an Action module, spliced as a list item
       - name: InsertOrder
+        run_when_succeeded: [CheckOrgAccess]   # only for a caller who passed the checks
         database: main                 # use the connection by its LOCAL name
         query: "insert into orders ..."
 ```
+
+Put an `Assert` module on an action, and name that action in `run_when_succeeded` of the actions it
+protects. An `assert` directly under the interface is not run and protects nothing.
 
 In the visualizer, a config that references modules **unpacks** them: each
 referencing action shows the module's real content (its assertions, connection,
