@@ -53,9 +53,12 @@ export function closeMarkers(text) {
   // the full marker is a true terminator (whitespace, quote, `/`, `,`, EOL, …).
   // `[` belongs to the body as well (`a|Step::body.data[0].id|`), and a marker with a jq
   // program (`a|Step::jq::if .x then 1 else 2 end|`) is always closed and may hold spaces.
+  // An entry `- input: a|body` of a `conditional_input` stays as it is written: engines up to
+  // 3.49.1 read only the open form there.
+  const isEntry = (before) => /(?:^|\n)[ \t]*- input: ["']?$/.test(before);
   return String(text).replace(
     /(?<![\w])a\|(?![A-Za-z_][A-Za-z0-9_.\-]*(?:::[A-Za-z0-9_.\-]+)*::jq::)([A-Za-z_][A-Za-z0-9_.:\-]*(?:->[A-Za-z0-9_]+(?:\([^)|]*\))?)*)(?![A-Za-z0-9_.:|>()\-[])/g,
-    "a|$1|"
+    (marker, name, at, all) => (isEntry(all.slice(Math.max(0, at - 80), at)) ? marker : `a|${name}|`)
   );
 }
 

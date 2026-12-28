@@ -715,7 +715,7 @@
           }
         },
         "conditional_input": {
-          "description": "Define conditional input based on runtime conditions.\nUses Simple (list of input strings) or Complex (with tests).\n\n## Example - Simple\n```yaml\nconditional_input:\n  - a|body::premium|      # Try this first\n  - a|body::standard|     # Fallback\n```\n\n## Example - Complex\n```yaml\nconditional_input:\n  - input: a|body::type|\n    tests:\n      - is_equal_to: \"premium\"\n```",
+          "description": "Choose the input of this action among several, by the names of earlier actions or by tests.\n\nNames: the last action in the list that ran without an error gives the input. An action that was\nskipped, for example by its `run_on_assertion`, does not count.\n\nTests: the first entry whose tests all pass gives the input.\n\nWhen no entry fits, the action fails.\n\n## Example - Names of earlier actions\n```yaml\nconditional_input:\n  - StandardPrice   # used when MemberPrice was skipped\n  - MemberPrice     # used when it ran\n```\n\n## Example - Tests\n```yaml\nconditional_input:\n  - input: a|body\n    tests:\n      - value: type\n        is_equal_to: \"premium\"\n  - input: a|StandardPrice\n    tests:\n      - value: price\n        is_not_null: true\n```",
           "anyOf": [
             {
               "$ref": "#/$defs/ConditionalInput"
