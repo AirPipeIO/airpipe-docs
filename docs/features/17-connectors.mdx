@@ -21,6 +21,7 @@ one action:
 
 ```yaml
 - name: SendMessage
+  run_when_succeeded: [Route]
   http:
     method: POST
     url: "https://api.telegram.org/bota|ap_var::TELEGRAM_BOT_TOKEN|/sendMessage"
@@ -88,6 +89,7 @@ Air Pipe does not have two lanes. A response that is not valid UTF-8 comes back 
 
 ```yaml
 - name: DownloadVoice
+  run_when_succeeded: [GetFile]
   http:
     url: "https://api.telegram.org/file/bota|ap_var::TELEGRAM_BOT_TOKEN|/a|GetFile::body.result.file_path|"
 ```
@@ -96,6 +98,7 @@ From there it goes straight into a multipart upload:
 
 ```yaml
 - name: Transcribe
+  run_when_succeeded: [DownloadVoice]
   http:
     method: POST
     url: https://api.openai.com/v1/audio/transcriptions

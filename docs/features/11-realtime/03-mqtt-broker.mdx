@@ -251,6 +251,7 @@ to a `processed` stream):
 
 ```yml
 - name: Republish
+  run_when_succeeded: [Stamp]
   mqtt_publish:
     topics: production/telemetry/processed
     data: a|Stamp|

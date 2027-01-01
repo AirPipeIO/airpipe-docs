@@ -31,7 +31,8 @@ actions:
     http:
       url: https://api.example.com/users/a|params::id|
   - name: Use
-    input: a|Fetch::email|
+    run_when_succeeded: [Fetch]
+    input: a|Fetch::body.email|
 ```
 
 See [Interpolation](/docs/configuration/interpolation) for the full `a|…|`

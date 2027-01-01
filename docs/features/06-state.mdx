@@ -34,15 +34,20 @@ actions:
         default: "1970-01-01T00:00:00Z"
 
   - name: Fetch
+    run_when_succeeded: [Cursor]
     http:
-      url: "https://api.example.com/items?since=a|state::last_seen|"
+      url: "https://api.example.com/items?since=a|Cursor::value|"
 
   - name: SaveCursor        # advance monotonically: stores max(current, value)
+    run_when_succeeded: [Fetch]
     state:
       advance:
         key: last_seen
-        value: a|Fetch::max_updated_at|
+        value: a|Fetch::body.max_updated_at|
 ```
+
+A key can also be read in place, without a step of its own. `a|state::last_seen|` fails its step while
+the key is not there, so give it a fallback: `a|state::last_seen->default('1970-01-01T00:00:00Z')|`.
 
 - **`get`** → `{ value, version, found }`; returns `default` when absent/expired.
 - **`set`** → upsert; pass `expected_version` for optimistic concurrency.

@@ -36,6 +36,7 @@ parameter:
 
 ```yaml
 - name: StoreDoc
+  run_when_succeeded: [EmbedDoc]
   database: main
   query: |
     INSERT INTO rag_documents (title, content, embedding)
@@ -51,6 +52,7 @@ distance from 1 if you want a similarity score:
 
 ```yaml
 - name: RetrieveContext
+  run_when_succeeded: [EmbedQuestion]
   database: main
   query: |
     SELECT title, content, 1 - (embedding <=> $1::vector) AS similarity
@@ -89,6 +91,7 @@ rather than in the query:
 
 ```yaml
 - name: RetrieveContext
+  run_when_succeeded: [EmbedQuestion]
   database: mongo
   document_operation:
     database: ragdb
