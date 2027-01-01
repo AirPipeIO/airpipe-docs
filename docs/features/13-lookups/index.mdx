@@ -136,8 +136,8 @@ The below example expects an array of products posted to the configured route `/
         "price": 1,
         "featured_images": [],
         "sequence": 1,
-        "subcategory": "food",
-        "store_id": "some-uuid"
+        "subcategory_id": "0b9f6c1e-52d4-4a7e-9c3b-6f1d2e8a4b70",
+        "store_id": "7c1e2a94-3f5b-4d86-8a1f-5e0b9d7c3a62"
     },
     {
         "name": "another",
@@ -145,8 +145,8 @@ The below example expects an array of products posted to the configured route `/
         "price": 2,
         "featured_images": [],
         "sequence": 1,
-        "subcategory": "clothes",
-        "store_id": "some-uuid"
+        "subcategory_id": "",
+        "store_id": "7c1e2a94-3f5b-4d86-8a1f-5e0b9d7c3a62"
     }
 ]
 ```
@@ -173,12 +173,10 @@ interfaces:
     method: POST
 
     actions:
-      - name: Input 
+      - name: Input
         lookup: a|body|
         hide_data_on_empty: true
 
-        run_when_succeeded:
-          - previous
         actions:
           - name: InsertProduct
             database: main
@@ -204,6 +202,8 @@ interfaces:
                 - value: count()
                   is_equal_to: 0
 ```
+
+`store_id` has to be a UUID. An empty `subcategory_id` is stored as `NULL`.
 
 ## When some items fail
 

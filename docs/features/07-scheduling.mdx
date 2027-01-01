@@ -24,9 +24,11 @@ interfaces:
         database: main
         query: SELECT count(*) AS signups FROM users WHERE created_at > now() - interval '1 day'
       - name: Notify
+        run_when_succeeded: [Query]
         http:
           url: https://hooks.slack.com/services/XXX
-          body: { text: "a|Query::signups| new signups today" }
+          method: POST
+          body: { text: "a|Query::[0].signups| new signups today" }
 ```
 
 ## Cron expressions
