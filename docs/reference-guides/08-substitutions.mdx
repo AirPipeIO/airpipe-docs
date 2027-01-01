@@ -21,12 +21,14 @@ To substitute variables the following convention is followed `a|<something>|`.
     - Complicated substitutions such as `templates`, `HTML`, `JSON` etc. should use a literal scalar blocks eg.
 
     ```yml
+    # assuming a variable called `some_big_json` is stored in the global variable store
     actions:
-        name: send data
+      - name: send data
         http:
-            url: http://endpoint123.com/someroute
-            body: | # <- literal scalar block
-                a|var::some_big_json| # assuming a variable called `some_big_json` is stored in the global variable store
+          url: http://endpoint123.com/someroute
+          method: POST
+          body: | # <- literal scalar block
+            a|var::some_big_json|
     ```
 
 ## Input Variables
@@ -35,19 +37,19 @@ To substitute a value from one of the above mentioned properties into a config i
 ### Access a query parameter
   ```yml title="Access a query parameter"
   actions:
-      name: doSomething
+    - name: doSomething
       http:
-          url: http://endpoint123.com/someroute?id=a|params::id| 
-          # ^^ access the value of `id` from the query parameters ^^
+        url: http://endpoint123.com/someroute?id=a|params::id|
+        # ^^ access the value of `id` from the query parameters ^^
   ```
 
 ### Access a value from the input body
   ```yml title="Access a value from the input body"
   actions:
-      name: doSomething
+    - name: doSomething
       http:
-          url: http://endpoint123.com/someroute?id=a|body::id| 
-          # ^^ access the value of `id` from the input body ^^
+        url: http://endpoint123.com/someroute?id=a|body::id|
+        # ^^ access the value of `id` from the input body ^^
   ```
 
 ## Action Variables

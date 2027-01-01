@@ -26,21 +26,25 @@ This is to ensure it parses correctly and does not break your configuration file
 
 ### Before
 ```yaml
+# assuming a variable called `some_big_json` is stored in the global variable store
 actions:
-    name: send data
+  - name: send data
     http:
-        url: http://endpoint123.com/someroute
-        body: a|var::some_big_json| # assuming a variable called `some_big_json` is stored in the global variable store
+      url: http://endpoint123.com/someroute
+      method: POST
+      body: a|var::some_big_json|
 ```
 
 ### After
 ```yaml
+# assuming a variable called `some_big_json` is stored in the global variable store
 actions:
-    name: send data
+  - name: send data
     http:
-        url: http://endpoint123.com/someroute
-        body: | # <- literal scalar block used here, with the substitution is on the next line
-            a|var::some_big_json| # assuming a variable called `some_big_json` is stored in the global variable store
+      url: http://endpoint123.com/someroute
+      method: POST
+      body: | # <- literal scalar block used here, the substitution is on the next line
+        a|var::some_big_json|
 ```
 
 ## Steps
@@ -59,7 +63,7 @@ In this simple example we define a set of variables under the global section of 
 - A `configs` directory should have been created automatically for you, else create one.
 - Copy the below [example config](#example-config-1) into your `configs` directory, eg.
     ```
-        configs/08-http-variable-subtitutions-global.yml
+        configs/08-http-variable-substitutions-global.yml
     ```
 - Stop/Start `airpipe` eg.
     ```
@@ -143,7 +147,7 @@ curl http://0.0.0.0:4111/tutorial/variable-substitute-global
 
 ## 2. From action data
 
-In this example we first query for a particular post, the, take the **`userId`** from the body of the **GetPost** payload with **`a|GetPost::body.userId|`**.
+In this example we first query for a particular post, then take the **`userId`** from the body of the **GetPost** payload with **`a|GetPost::body.userId|`**.
 
 ### Deploy via Hosted / Managed
 - Ensure you are logged into https://app.airpipe.io

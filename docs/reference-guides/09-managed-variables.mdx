@@ -37,12 +37,12 @@ To substitute a managed variable the following convention is followed `a|ap_var:
 - We can place this for substitution in nearly any area of your configuration file
 - If you selected `Encrypt`, the value is decrypted seamlessly at runtime.
 
-  ```yml title="Access a query parameter"
+  ```yml title="Build a URL from a managed variable"
   actions:
-      name: doSomething
+    - name: doSomething
       http:
-          url: a|ap_var::MyThirdPartyService|/someroute?id=a|params::id|
-          # ^^ access the value of `MyThirdPartyService` to build the complete url ^^
+        url: a|ap_var::MyThirdPartyService|someroute?id=a|params::id|
+        # ^^ access the value of `MyThirdPartyService` to build the complete url ^^
   ```
 
 ## How it works

@@ -8,7 +8,7 @@ displayed_sidebar: referenceSidebar
 
 Configuration files are built with **YAML** and follow a logical flow. 
 
-They are the key component to building your workflows, APIs, integrations and anything else you can think off.
+They are the key component to building your workflows, APIs, integrations and anything else you can think of.
 
 ### Info
   - All actions are executed asynchronously by default, you can use features to control the flow of actions eg. `depends_on`
@@ -18,7 +18,7 @@ They are the key component to building your workflows, APIs, integrations and an
 
 ### Structure
 
-This is a high level view of the general structured and is non-exhaustive.
+This is a high level view of the general structure and is non-exhaustive.
 
 - [Globals](/docs/configuration/globals)
   - [Variables](/docs/configuration/globals/variables)
@@ -33,27 +33,34 @@ This is a high level view of the general structured and is non-exhaustive.
 
 <br/>
 ```yml title="Non-exhaustive example"
-name: login-api
+name: posts-api
 expose_metrics: true
 docs: true
 
-global: "<database, variables, secrets, templates>"
+global: # variables, secrets, templates, databases
+  variables:
+    api_url: https://jsonplaceholder.typicode.com
 
 interfaces:
-  api-interface:
-    output: "<http>"
-    method: "<GET, POST, PUT>"
-    route?: "</user/login>"
+  get-post:
+    output: http
+    method: POST # GET, POST, PUT and so on
+    route: posts/get # optional, the name of the interface is used without it
 
     actions:
-      - name: ActionName1
-        input: "<payload>"
-        assert: "<tests>"
-        post_transforms: "<transform/manipulate data>"
+      - name: CheckBody
+        input: a|body| # the payload
+        assert: # the tests it has to pass
+          http_code_on_error: 400
+          tests:
+            - value: id
+              is_number: true
 
-      - name: ActionName2
-        depends_on:
-          - ActionName1
+      - name: GetPost
+        run_when_succeeded:
+          - CheckBody
         http:
-          url: http://some-endpoint.com/api/posts/1
+          url: a|var::api_url|/posts/a|body::id|
+        post_transforms: # change the data of the action
+          - extract_value: .body
 ```
