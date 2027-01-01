@@ -294,7 +294,7 @@ parked (config, interface, when it comes due, how many attempts it has already m
 cancels a run that should not resume. The list is scoped to your organisation and paginated
 at 100 a page.
 
-Both are gated by the role scopes you already use for executions: `execution:list` to see the
+Each needs a scope in your role: `execution:list` to see the
 list, `execution:delete` to cancel. Cancelling deletes the parked run, so the rest of that
 workflow never happens and its callback token stops working. It does not undo the actions
 that already ran before the run parked: there is nothing to roll back to.

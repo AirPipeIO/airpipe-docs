@@ -36,15 +36,15 @@ On a self-hosted engine `region` is `null`.
 
 ## Enablement & product limits
 
-| Entitlement | Default | What it controls |
-|---|:--:|---|
-| `max_ws_connections` | 1 | Concurrent WebSocket connections per org on each node. The minimum is 1, so every org can use WebSocket |
-| `max_mqtt_connections` | 1 | Concurrent MQTT connections per org on each node, set separately from WebSocket. The minimum is 1 |
-| `max_mqtt_sessions` | as `max_mqtt_connections` | [Kept MQTT sessions](/docs/features/realtime/mqtt#sessions) per org on each node, of clients connected and away. Never fewer than the connection limit. Self-hosted: `AP_MQTT_MAX_SESSIONS_PER_ORG` |
-| `max_mqtt_session_expiry_secs` | 604800 (7 days) | The longest a session is kept after its client leaves. A longer Session Expiry Interval is cut to it, and the CONNACK says so. Self-hosted: `AP_MQTT_MAX_SESSION_EXPIRY_SECS` (no limit by default) |
-| `max_ws_history` | 0 | Per-channel [history-rewind](/docs/features/realtime/websocket#history) depth. `0` is off, and paid tiers raise it. Self-hosted: `AIRPIPE__WS_HISTORY_MAX` |
+| Entitlement | Managed default | Self-hosted default | What it controls |
+|---|:--:|:--:|---|
+| `max_ws_connections` | 1 | 5 | Concurrent WebSocket connections per org on each node. On managed Air Pipe the minimum is 1, so every org can use WebSocket. Self-hosted: `AIRPIPE__WS_MAX_CONN_PER_ORG` (`0` means no limit) |
+| `max_mqtt_connections` | 1 | 3 | Concurrent MQTT connections per org on each node, set separately from WebSocket. The minimum is 1. Self-hosted: `AP_MQTT_MAX_CONNECTIONS_PER_ORG` |
+| `max_mqtt_sessions` | as `max_mqtt_connections` | as `max_mqtt_connections` | [Kept MQTT sessions](/docs/features/realtime/mqtt#sessions) per org on each node, of clients connected and away. Never fewer than the connection limit. Self-hosted: `AP_MQTT_MAX_SESSIONS_PER_ORG` |
+| `max_mqtt_session_expiry_secs` | 604800 (7 days) | No limit | The longest a session is kept after its client leaves. A longer Session Expiry Interval is cut to it, and the CONNACK says so. Self-hosted: `AP_MQTT_MAX_SESSION_EXPIRY_SECS` |
+| `max_ws_history` | 0 | 100 | Per-channel [history-rewind](/docs/features/realtime/websocket#history) depth. `0` is off, and paid tiers raise it. Self-hosted: `AIRPIPE__WS_HISTORY_MAX` |
 
-Higher plans raise the connection limits (for example 1, 5, 25, 100 and 250).
+On managed Air Pipe, higher plans raise the connection limits (for example 1, 5, 25, 100 and 250).
 
 ## Safety floors (abuse protection)
 
