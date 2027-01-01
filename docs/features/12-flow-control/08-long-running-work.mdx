@@ -76,24 +76,39 @@ Poll instead. An `assert` that fails while the job is still running turns `retry
     error_message: the job did not finish in time
     tests:
       - value: body.status
-        is_equal_to: completed
+        is_in: [completed, failed]
   retry:
-    attempts: 40
-    delay: 60000
+    attempts: 24
+    delay: 301000
+    jitter: none
+
+- name: Finished
+  run_when_succeeded: [AwaitResult]
+  input: a|AwaitResult::body|
+  assert:
+    http_code_on_error: 502
+    error_message: the job failed
+    tests:
+      - value: status
+        is_equal_to: completed
 ```
 
-A job still running answers `200` with a status that is not `completed` (a success as far as
-HTTP is concerned), so the assert is what decides to go round again. `retry` here means "until
-the answer changes", not only "after an error".
+A job still running answers `200` with a status such as `processing` (a success as far as HTTP
+is concerned), so the assert is what decides to go round again. `retry` here means "until the
+answer changes", not only "after an error".
 
-The waits add up past the in-process window almost immediately, so from then on the run is
-suspended between polls rather than sleeping through them. Forty attempts a minute apart is a
-forty-minute ceiling that costs a database row, not an open request. When the ceiling is
-reached the action fails with its `http_code_on_error`, so a job that never finishes surfaces
-as an error instead of an empty result.
+Each wait is longer than five minutes, so the run is suspended from the first one on: the caller
+gets the `202` at once, and the scheduler asks again when the time is up. Twenty-four attempts
+five minutes apart are a limit of about two hours that costs a database row, not an open request.
+When it is reached the action fails with its `http_code_on_error`, so a job that never finishes
+surfaces as an error instead of an empty result.
 
-If the upstream reports failure as a status of its own (`failed`, `errored`), add a test for it
-so a dead job stops the poll immediately instead of retrying to the ceiling.
+Keep `delay` above 300000 and set `jitter: none` for a poll that should be suspended. Shorter waits
+are spent inside the step, and the step's `timeout` (45 seconds unless you set it) ends them.
+
+List every status that ends the job in the poll's `is_in`, a failure too, and check for the good
+one in the next step. A dead job then stops the poll at once. A second test on the poll itself
+would not: a test that fails is what makes `retry` ask again.
 
 ## Waiting until a specific time
 
