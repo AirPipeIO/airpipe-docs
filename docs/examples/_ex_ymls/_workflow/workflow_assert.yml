@@ -1,13 +1,12 @@
-name: worklow_assert
+name: workflow_assert
 description: |
   if CheckBody fails, GetUser1 will be fetched as it depends on its failure
   if GetUser1 succeeds, then GetUser2 will be fetched
-  if GetUser2 finishes whether it succeeds or fails AND the assertion passes then GetUser3 will be fetcched
+  if GetUser2 finishes whether it succeeds or fails AND the assertion passes then GetUser3 will be fetched
 
 interfaces:
   run_condition/workflow_assert:
     method: POST
-    input: a|body|
     output: http
 
     actions:
@@ -22,7 +21,7 @@ interfaces:
 
       - name: GetUser1
         run_when_failed: [previous]
-        http: 
+        http:
           url: https://jsonplaceholder.typicode.com/users/1
           headers:
             content-type: application/json
@@ -34,14 +33,12 @@ interfaces:
           - extract_value: .body
 
       - name: GetUser2
-        run_when_succeeded:
-          at_least: 2 # this parameter is optional
-          actions: [previous,ActionTwo,ActionThree,ActionFour]
-        http: 
+        run_when_succeeded: [previous]
+        http:
           url: https://jsonplaceholder.typicode.com/users/2
           headers:
             content-type: application/json
-      
+
       - name: GetUser3
         run_when_finished: [previous]
         run_on_assertion: # <-----!!! this can be used to assert and check data in any of the prior actions before running this action
@@ -49,7 +46,7 @@ interfaces:
             - action: GetUser2
               value: .body.name
               is_equal_to: "Ervin Howell"
-        http: 
+        http:
           url: https://jsonplaceholder.typicode.com/users/3
           headers:
             content-type: application/json
