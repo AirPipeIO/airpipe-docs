@@ -6,19 +6,13 @@ displayed_sidebar: referenceSidebar
 
 # Basic Air Pipe Agent Features
 
-<!-- add airpipe tutorial link -->
+The engine is one program, `airpipe`. `airpipe server` answers requests with your configs, and `airpipe cli` runs one interface and ends. To try it with a first config, follow the [setup tutorial](/docs/tutorial/setup).
 
-| Hands-on: Air Pipe: Get Started tutorials
-
-The Air Pipe Agent accepts two commands `airpipe-agent server` or `airpipe-agent cli` depending in which mode you choose to run the agent.
-
-To view a list of available commands run `airpipe-agent --help`
+To view a list of available commands run `airpipe --help`
 
 ```console
-kav@airpipe.io
-
 Air Pipe Engine
-Version: 3.11.2
+Version: 3.49.1
 
 Usage: airpipe <COMMAND>
 
@@ -37,7 +31,7 @@ Options:
   -V, --version  Print version
 ```
 
-Use the `--help` or `-h` flags with the relevant subcommand for specific help. For example, to see help about 'server' mode you can run `airpipe-agent server --help`
+Use the `--help` or `-h` flags with the relevant subcommand for specific help. For example, to see help about 'server' mode you can run `airpipe server --help`
 
 ```console
 Air Pipe Engine: Server Mode
@@ -80,24 +74,3 @@ Options:
 ```
 
 The engine needs your API key to start. Sign in once with `airpipe login` and `airpipe server` finds the key with no flag. For services, containers and automation, give it a file holding only the key with `--api-key-file` or `AIRPIPE_API_KEY_FILE` (Air Pipe 3.29.1 or later), or set `AIRPIPE_API_KEY`. Avoid `--api-key`: a key on the command line can be read by other users on the machine through `ps`, and stays in your shell history. The order the engine checks these in is under [API key](/docs/configuration/server#api-key).
-
-<!-- To see help about 'cli' mode you can run `airpipe-agent cli --help`
-
-```console
-Air Pipe Engine: CLI Mode
-
-Usage: airpipe cli [OPTIONS] --interface <interface>
-
-Options:
-      --api-key <api-key>              Platform API Key (defaults to the key stored by `airpipe login`) [env: AIRPIPE_API_KEY=]
-      --dotenv <dotenv>                Specific dotenv file [env: AIRPIPE_DOTENV=]
-      --config <config>                Specific config file [env: AIRPIPE_CONFIG=]
-      --config-dir <config-dir>        Serve config files from target directory [env: AIRPIPE_CONFIG_DIR=]
-      --config-ids <config-ids>        Serve hosted configs - use * for all, otherwise supply an array of comma delimited uuids [env: AIRPIPE_CONFIG_IDS=]
-      --otel-endpoint <otel-endpoint>  Open Telemetry endpoint [env: AIRPIPE_OTEL_ENDPOINT=]
-      --log-level <log-level>          Log Levels: info, debug, warning, error, trace, critical [env: AIRPIPE_LOG_LVL=] [default: info]
-      --run-tests <run-tests>          Run tests [possible values: true, false]
-      --interface <interface>          Interface to run
-      --staging <staging>              Cosmetic identifier, for eg. helps to understand billing by environment [env: STAGING=] [default: false] [possible values: true, false]
-  -h, --help                           Print help
-``` -->

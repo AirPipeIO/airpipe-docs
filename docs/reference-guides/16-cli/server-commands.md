@@ -6,10 +6,8 @@ displayed_sidebar: referenceSidebar
 
 # Command: server
 
-The `airpipe-agent server` command specifies the mode in which the `airpipe-agent` will run in.
-The command has a variety of options the agent can run with.
-
-use: `airpipe-agent server`
+`airpipe server` starts the engine, which answers requests with your configs until you stop it.
+It takes these options:
 
 ```console
 Air Pipe Engine: Server Mode
@@ -55,7 +53,7 @@ The `server` command needs an API key (see [API key](#api-key) below) and one of
 
 ## Usage
 
-Usage: `airpipe-agent server --config-dir my/airpipe-configs/`
+Usage: `airpipe server --config-dir my/airpipe-configs/`
 
 ```console
 {"timestamp":"2026-12-12T02:15:30.689394Z","level":"INFO","target":"airpipe_agent::arguments","fields":{"message":"starting up","version":"3.30.1","git_version":"v3.30.1","host":"my-server","target":"x86_64-unknown-linux-gnu","configs_local":1}}
@@ -96,7 +94,7 @@ From 3.29.1 the engine removes `AIRPIPE_API_KEY` from its environment once it ha
 ### Config Options
 
 - `--config` Specific config file to be run `--config /path/to/file/config.yml`
-- `--config-dir` Serve all airpipe configurations from the specificed directory `--config-dir /airpipe/configs`
+- `--config-dir` Serve all airpipe configurations from the specified directory `--config-dir /airpipe/configs`
 - `--config-ids` Serve hosted configs with \* for all or supply an array of comma delimited uuids `--config-ids [123,124,123]`
 
 ### Environment Variables
@@ -105,9 +103,9 @@ Air Pipe offers a `--dotenv` flag to specify any environment specific variables 
 
 ### Log Levels
 
-The airpipe agent supports standard log levels and defaults to info when run without the `--log-level` flag. Log Levels are structured and ouput in JSON.
+The airpipe agent supports standard log levels and defaults to info when run without the `--log-level` flag. Logs are structured and written as JSON.
 
-- `--log-level info`: logs out conicse messages as the airpipe-agent is being started/used
+- `--log-level info`: logs out concise messages as the agent is being started/used
 - `--log-level debug`: logs out detailed information for troubleshooting
 - `--log-level warning`: log level which indicates unexpected behaviour that does not crash/exit out of the agent
 - `--log-level error`: logs out system components that are inoperable/interfering with the agent functionality
@@ -116,9 +114,9 @@ The airpipe agent supports standard log levels and defaults to info when run wit
 
 ### Network
 
-By default `airpipe-agent` will run on the default address, using the `--address` flag you can specify what endpoint you want airpipe to run on.
+The engine listens on `0.0.0.0`, all addresses of the machine, unless `--address` names another one.
 
-By default `airpipe-agent` will run on port `4111` specific the `--port` flag to run on a different port
+It listens on port `4111` unless `--port` names another one.
 
 ### Browser origins (WebSocket, MQTT over WebSocket and MCP)
 
