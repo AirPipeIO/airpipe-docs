@@ -59,6 +59,6 @@ interfaces:
           tests:
             - value: email
               is_not_null: true
-            - value: a|var::ENV_1|
+            - custom_value: a|var::ENV_1|   # the value of the variable itself
               is_not_null: true
 ```

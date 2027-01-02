@@ -24,10 +24,12 @@ interfaces:
       - name: Validate
         input: a|body|
         assert:
+          http_code_on_error: 400
           tests:
-            - value: a|body::email|
+            - value: email              # a field of the input, by its name
               is_not_empty: true
       - name: Query
+        run_when_succeeded: [Validate]  # no query for a request that fails the check
         database: main
         query: SELECT * FROM orders WHERE customer_email = $1
         params: [a|body::email|]
